@@ -22,7 +22,6 @@ if (endpoint) {
 }
 const channels = { 手机: ["tel", "手机号码"], 微信: ["text", "微信号"], 邮箱: ["email", "电子邮箱"] };
 const drawMessages = {
-  pending: "确认参加前不进入抽奖名单。",
   yes: "签到时请确认抽奖资格和现场展示的姓名或称呼。",
   no: "不参加抽奖，不影响本次活动登记。"
 };
@@ -54,7 +53,6 @@ function updateView() {
   const isRelative = !isAlumnus && fields.attend.checked && fields.role.value === "校友亲属";
   relationship.hidden = fields.remarks.disabled = !isRelative;
   if (!isRelative) fields.remarks.value = "";
-  if (activity.disabled) fields.draw.value = "pending";
   document.getElementById("draw-status").textContent = drawMessages[fields.draw.value];
   [fields.contact.type, fields.contact.placeholder] = channels[fields.channel.value];
   validateContact();
@@ -93,7 +91,10 @@ async function submitRegistration() {
     }
     if (response.status !== 200 || (await response.json()).status !== "received") throw new Error();
     if (pending !== request) return;
-    notice.textContent = fields.attend.checked ? "参加活动和抽奖资格以现场核对为准。" : "";
+    notice.textContent = "";
+    if (fields.attend.checked) {
+      notice.textContent = fields.draw.value === "yes" ? "参加活动和抽奖资格以现场核对为准。" : "参加活动以现场核对为准。";
+    }
     form.reset();
     summary.replaceChildren();
     title.textContent = "已收到登记";
@@ -131,7 +132,7 @@ form.addEventListener("submit", event => {
     addRow("本场身份", data.get("role"));
     addRow("同行人序号", data.get("companion"));
     if (data.has("remarks")) addRow("与校友的关系", data.get("remarks").trim());
-    addRow("抽奖意愿", fields.draw.value === "yes" ? "参加，资格待确认" : fields.draw.value === "no" ? "不参加" : "待确认");
+    addRow("抽奖意愿", data.get("draw") === "yes" ? "参加" : "不参加");
   }
   title.textContent = "核对登记单";
   notice.textContent = endpoint ? "请核对资料，尚未提交。" : "目前仅可预览，暂未开放提交。";
