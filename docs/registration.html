@@ -4,14 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; form-action 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta name="registration-endpoint" content="">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#a20d2b">
     <title>校友与来宾登记单 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./registration.css">
-    <script src="./download.js" defer></script>
-    <script src="./registration.js?v=names" defer></script>
+    <link rel="stylesheet" href="./registration.css?v=inbox">
+    <script src="./registration.js?v=inbox" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -26,7 +27,7 @@
     <main class="wrap">
       <div class="topline">
         <h1>校友与来宾登记单</h1>
-        <span>仅保存到本机，未开放线上提交。</span>
+        <span id="availability">暂未开放提交</span>
       </div>
       <noscript>请启用 JavaScript 后填写登记单。</noscript>
       <form autocomplete="off" spellcheck="false" method="post">
@@ -109,12 +110,12 @@
           <p class="status" aria-live="polite" id="draw-status"></p>
         </fieldset>
         <div class="privacy">
-          <p>登记单含联系方式，供本人核对或现场出示，请勿在群内转发。网站不接收资料，保存不代表报名成功或获得抽奖资格。</p>
+          <p>资料仅用于校友联络和本次活动核对，提交后加密保存在 GitHub 私有区。每个联系方式只保留首次登记。更正、撤回或亲友共用联系方式，请联系校友会工作人员。</p>
         </div>
         <div class="actions">
           <button type="reset">清空</button>
           <button type="submit" value="preview">预览</button>
-          <button type="submit" value="save" class="primary">保存到本机</button>
+          <button type="submit" value="save" class="primary" disabled>提交登记</button>
         </div>
       </form>
       <dialog aria-labelledby="summary-title">
@@ -123,7 +124,7 @@
         <dl></dl>
         <div class="actions">
           <button type="button" id="back">返回修改</button>
-          <button type="button" id="save" class="primary">保存到本机</button>
+          <button type="button" id="save" class="primary" disabled>提交登记</button>
         </div>
       </dialog>
     </main>

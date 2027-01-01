@@ -4,6 +4,12 @@
 !/README.md
 !/AGENTS.md
 !/docs/
+!/intake/
+/intake/*
+!/intake/*.mjs
+!/intake/*.py
+!/intake/README.md
+!/intake/wrangler.example.jsonc
 
 .env
 .env.*

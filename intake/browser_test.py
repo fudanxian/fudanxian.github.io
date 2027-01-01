@@ -1,0 +1,98 @@
+"""Exercise the real Pages files with an intercepted HTTPS inbox; no external requests."""
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1] / "docs"
+SITE = "https://fudanxian.github.io"
+INBOX = "https://inbox.example.invalid"
+
+
+def check(browser, width, height, enabled):
+    page = browser.new_page(viewport={"width": width, "height": height})
+    requests = []
+    errors = []
+    page.on("download", lambda _: errors.append("unexpected download"))
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.on("console", lambda msg: errors.append(msg.text)
+            if msg.type == "error" and "503" not in msg.text else None)
+
+    def intercept(route):
+        req = route.request
+        if req.url == INBOX + "/register" and enabled:
+            headers = {"Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Methods": "POST",
+                       "Access-Control-Allow-Headers": "Content-Type"}
+            if req.method == "OPTIONS":
+                return route.fulfill(status=204, headers=headers)
+            assert req.method == "POST" and "cookie" not in req.headers and "authorization" not in req.headers
+            requests.append(req.post_data_json)
+            if len(requests) == 1:
+                return route.fulfill(status=503, headers=headers)
+            return route.fulfill(status=200, json={"status": "received"}, headers=headers)
+        if not req.url.startswith(SITE + "/") or req.method != "GET":
+            errors.append("unexpected destination")
+            return route.abort()
+        path = (ROOT / urlsplit(req.url).path.lstrip("/")).resolve()
+        assert path.is_relative_to(ROOT)
+        if enabled and path.name == "registration.html":
+            html = path.read_text(encoding="utf-8")
+            html = html.replace("connect-src 'none'", "connect-src " + INBOX)
+            html = html.replace('name="registration-endpoint" content=""',
+                                f'name="registration-endpoint" content="{INBOX}/register"')
+            return route.fulfill(content_type="text/html; charset=utf-8", body=html)
+        return route.fulfill(path=path)
+
+    page.route("**/*", intercept)
+    page.goto(SITE + "/registration.html")
+    el = page.locator
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert "保存到本机" not in el("body").inner_text()
+    el("#person").fill("测试甲")
+    el("#affiliation").select_option("yes")
+    el("[name=department]").fill("测试院系")
+    assert not el("form").evaluate("e => e.checkValidity()")
+    el("#contact").fill("+86 123-4567-8900")
+    el("button[value=preview]").click()
+    expect(el("dialog")).to_be_visible()
+    assert not requests
+    if not enabled:
+        expect(el("#save")).to_be_disabled()
+        expect(el("button[value=save]")).to_be_disabled()
+    else:
+        el("#save").click()
+        expect(el("#save-status")).to_contain_text("暂时无法确认")
+        assert el("#contact").input_value() == "+86 123-4567-8900"
+        assert "role" not in requests[0] and requests[0]["department"] == "测试院系"
+        el("#save").evaluate("e => {e.click(); e.click()}")
+        expect(el("#summary-title")).to_have_text("已收到登记")
+        assert len(requests) == 2 and requests[0] == requests[1]
+        assert not el("#contact").input_value() and not el("dialog dl").inner_text()
+        el("#back").click()
+        el("#person").fill("测试乙")
+        el("#affiliation").select_option("no")
+        el("#contact").fill("12345678901")
+        el("#attend").check()
+        el("[name=role]").select_option("校友亲属")
+        el("[name=draw][value=yes]").check()
+        assert not el("form").evaluate("e => e.checkValidity()")
+        el("[name=remarks]").fill("父亲")
+        el("button[value=save]").click()
+        expect(el("#summary-title")).to_have_text("已收到登记")
+        assert len(requests) == 3 and "department" not in requests[2]
+        assert requests[2]["remarks"] == "父亲" and requests[2]["draw"] == "yes"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("!sessionStorage.length && !localStorage.length")
+    assert not errors, errors
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as engine:
+        edge = engine.chromium.launch(channel="msedge")
+        check(edge, 390, 844, False)
+        for w, h in [(320, 720), (390, 844), (768, 920), (1440, 900)]:
+            check(edge, w, h, True)
+            print("registration", w, "ok", flush=True)
+        edge.close()
