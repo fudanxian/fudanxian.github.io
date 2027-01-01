@@ -1,0 +1,88 @@
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.wrap { max-width: 1000px; }
+.masthead { min-height: 86px; }
+.stage {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  min-height: 320px; padding-bottom: 24px; color: white; background: var(--red); text-align: center;
+}
+.stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .24;
+  background: url("./assets/campus.png") center bottom / auto min(100%, 32vw) no-repeat;
+}
+.stage-top, .bar, #withdraw, #export { display: flex; align-items: center; gap: 10px; }
+.stage-top, .bar { justify-content: space-between; }
+.stage-top { margin-top: 16px; min-height: 38px; }
+.stage-top time { font: 16px Georgia, serif; color: #fff2dd; }
+.display { flex: 1; display: grid; align-content: center; padding-block: 14px 30px; }
+h1 { font: 700 24px/1.5 var(--serif); }
+#headline { margin: 6px 0; color: #ffe7b1; font: 800 54px/1.4 var(--serif); }
+#counts { font-size: 15px; }
+#winners { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 32px; }
+#winners strong { font: bold 36px/1.35 Arial, sans-serif; }
+#winners strong:only-child { font-size: 68px; }
+@media (prefers-reduced-motion: no-preference) {
+  #winners strong { animation: reveal .6s ease-out both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+}
+#live:fullscreen { background: white; overflow-y: auto; display: flex; flex-direction: column; }
+#live:fullscreen .stage { flex: 1; }
+#live:fullscreen #controls { padding-block: 16px; border-bottom: none; }
+@media (min-width: 960px) {
+  #live:fullscreen h1 { font-size: 32px; }
+  #live:fullscreen #headline { font-size: 70px; }
+  #live:fullscreen #winners strong { font-size: 58px; }
+  #live:fullscreen #winners strong:only-child { font-size: 110px; }
+}
+.desk, #controls, #error { max-width: 740px; }
+.desk { padding-block: 30px; }
+.section-heading { margin-bottom: 6px; }
+.desk h2, dialog h2 { font: 800 22px/1.5 var(--serif); }
+.desk p, .bar span, dialog p { color: #485c70; font-size: 15px; }
+.privacy { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
+input, select, textarea {
+  font: inherit; color: inherit; border: 1px solid #cbd4de; background: white;
+  border-radius: 5px; padding: 9px 12px; min-width: 0; min-height: 46px;
+}
+textarea { display: block; width: 100%; margin: 16px 0; resize: vertical; font: 17px/1.5 monospace; }
+button:not(.icon-button) { min-height: 46px; color: var(--blue); }
+button.primary { padding: 10px 22px; background: var(--red); color: white; border-radius: 5px; }
+.primary:hover { background: #851024; }
+button:disabled { opacity: .55; cursor: default; }
+#controls {
+  display: grid; align-items: end; grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px; padding-block: 24px; border-bottom: 1px solid var(--line);
+}
+#controls input, #controls select { display: block; width: 100%; margin-top: 5px; }
+#error:not(:empty) { color: var(--red); padding-top: 16px; }
+#empty { padding-block: 16px; }
+#history { list-style: none; margin: 0; padding: 0; }
+#history li { display: grid; grid-template-columns: 150px 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
+#history b { color: var(--blue); }
+#history div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+#history span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.manage { flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
+#export, #reset { color: var(--red); }
+#reset { margin-left: auto; }
+dialog { width: min(92%, 400px); color: var(--ink); border: none; border-radius: 6px; padding: 24px; }
+dialog p { margin: 10px 0 24px; }
+dialog .bar { justify-content: flex-end; gap: 26px; }
+footer { padding: 18px 0; font-size: 14px; }
+@media (max-width: 640px) {
+  .masthead { min-height: 72px; }
+  .stage { min-height: 270px; }
+  .stage::before { background-size: auto 76%; }
+  .stage-top time, #counts, .bar span { font-size: 13px; }
+  h1 { font-size: 19px; }
+  #headline { font-size: 34px; }
+  #winners { gap: 5px 16px; }
+  #winners strong { font-size: 24px; }
+  #winners strong:only-child { font-size: 48px; }
+  .desk { padding-block: 18px; }
+  .desk h2, dialog h2 { font-size: 20px; }
+  #controls { grid-template-columns: 1fr 1fr; padding-block: 16px; gap: 14px; }
+  #start { grid-column: 1 / -1; }
+  button.primary { padding-inline: 15px; }
+  #history li { grid-template-columns: 1fr; gap: 4px; }
+  .manage { font-size: 14px; }
+}
