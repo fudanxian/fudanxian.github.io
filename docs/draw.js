@@ -1,13 +1,7 @@
 "use strict";
 
-const byId = id => document.getElementById(id);
-const stage = byId("live");
 const input = byId("tickets");
-const error = byId("error");
-const controls = byId("controls");
 const dialog = document.querySelector("dialog");
-const amount = byId("amount");
-const prize = byId("prize");
 const storageKey = "carnival:2027-01-10:draw";
 const ticketPattern = /^FD-(?!0000)\d{4}$/;
 const entryNote = byId("entry-note").textContent;
@@ -55,16 +49,6 @@ function clearPaste() {
   byId("roster-size").textContent = "每人一行，最多 500 人";
 }
 
-// Reject the incomplete tail of the 32-bit range so every index is equally likely.
-function randomIndex(size) {
-  const limit = Math.floor(2 ** 32 / size) * size;
-  const sample = new Uint32Array(1);
-  do {
-    crypto.getRandomValues(sample);
-  } while (sample[0] >= limit);
-  return sample[0] % size;
-}
-
 function render() {
   const { pool, rounds, names } = state;
   const last = rounds.at(-1);
@@ -87,12 +71,7 @@ function render() {
     return;
   }
   byId("headline").textContent = last ? `第 ${rounds.length} 轮 · ${last.prize}` : active ? "准备开奖" : "现场抽奖";
-  byId("winners").replaceChildren(...(last?.tickets ?? []).map(id => {
-    const winner = document.createElement("strong");
-    winner.textContent = names[id];
-    if (names[id].length > 5) winner.classList.add("long-name");
-    return winner;
-  }));
+  byId("winners").replaceChildren(...(last?.tickets ?? []).map(id => winnerName(names[id])));
   byId("history").replaceChildren(...rounds.map((round, i) => {
     const row = document.createElement("li");
     const title = document.createElement("b");
@@ -112,7 +91,7 @@ function render() {
 }
 
 // Commit before revealing a result. A failed write must leave the pool untouched.
-function commit(next) {
+function commit(next, display = render) {
   try {
     if (!next.pool.length && !next.rounds.length) sessionStorage.removeItem(storageKey);
     else sessionStorage.setItem(storageKey, JSON.stringify(next));
@@ -123,7 +102,7 @@ function commit(next) {
   state = next;
   error.textContent = input.value = "";
   clearPaste();
-  render();
+  display();
 }
 
 function confirmAction(question, detail, action) {
@@ -186,7 +165,7 @@ controls.addEventListener("submit", event => {
   event.preventDefault();
   const count = amount.valueAsNumber;
   const label = prize.value;
-  if (!state.names || !Number.isInteger(count) || count < 1 || count > Math.min(10, state.pool.length)) return;
+  if (!reveal.hidden || !state.names || !Number.isInteger(count) || count < 1 || count > Math.min(10, state.pool.length)) return;
   confirmAction(`抽取${label} ${count} 人？`, "中奖者将不再参加后续抽奖，本轮不可撤销。", () => {
     const pool = [...state.pool];
     const tickets = [];
@@ -197,8 +176,9 @@ controls.addEventListener("submit", event => {
       return;
     }
     const round = { prize: label, tickets };
-    commit({ ...state, pool, rounds: [...state.rounds, round] });
-    stage.scrollIntoView();
+    commit({ ...state, pool, rounds: [...state.rounds, round] }, () => {
+      playDraw(`第 ${state.rounds.length} 轮 · ${label}`, tickets.map(id => state.names[id]), render);
+    });
   });
 });
 
@@ -221,23 +201,6 @@ byId("export").onclick = () => {
   const lines = state.rounds.map((r, i) => `第 ${i + 1} 轮　${r.prize}　${r.tickets.map(id => state.names[id]).join("　")}`);
   downloadText("2027-01-10嘉年华中奖记录.txt", ["2027 年度嘉年华 · 本机中奖记录", ...lines]);
 };
-
-const fullscreen = byId("fullscreen");
-fullscreen.hidden = !document.fullscreenEnabled;
-fullscreen.onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await stage.requestFullscreen();
-  } catch {
-    error.textContent = "浏览器无法切换全屏，仍可在当前页面抽奖。";
-  }
-};
-document.addEventListener("fullscreenchange", () => {
-  const on = !!document.fullscreenElement;
-  fullscreen.title = on ? "退出全屏" : "全屏展示";
-  fullscreen.setAttribute("aria-label", fullscreen.title);
-  fullscreen.querySelector("img").src = `./assets/icons/${on ? "Minimize" : "Maximize"}-white.svg`;
-});
 
 // A back/forward cached page may predate the latest round in this same tab.
 window.addEventListener("pageshow", event => {

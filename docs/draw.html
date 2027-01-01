@@ -9,9 +9,10 @@
     <title>嘉年华现场抽奖 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./draw.css?v=names">
+    <link rel="stylesheet" href="./draw.css?v=stream">
     <script src="./download.js" defer></script>
-    <script src="./draw.js?v=names" defer></script>
+    <script src="./draw-stage.js" defer></script>
+    <script src="./draw.js?v=stream" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -26,7 +27,9 @@
     <main>
       <section id="live" aria-labelledby="draw-title">
         <div class="stage">
+          <div id="confetti" aria-hidden="true"></div>
           <div class="wrap stage-top">
+            <span class="chapter-mark"><img src="./assets/fudan-seal.png" width="40" height="40" alt="">复旦大学西安（陕西）校友会</span>
             <time datetime="2027-01-10">2027.01.10　西安</time>
             <button id="fullscreen" type="button" class="icon-button" title="全屏展示" aria-label="全屏展示" hidden>
               <img src="./assets/icons/Maximize-white.svg" alt="" width="18" height="18">
@@ -34,7 +37,7 @@
           </div>
           <div class="wrap display">
             <h1 id="draw-title">2027 年度嘉年华</h1>
-            <div aria-live="polite" aria-atomic="true">
+            <div id="result" aria-live="polite" aria-atomic="true">
               <h2 id="headline">现场抽奖</h2>
               <div id="winners"></div>
             </div>
@@ -53,6 +56,7 @@
             <input id="amount" type="number" inputmode="numeric" value="1" min="1" max="10" required>
           </label>
           <button class="primary" id="start" type="submit">开始抽奖</button>
+          <button class="primary" id="reveal" type="button" hidden>揭晓中奖人</button>
         </form>
         <p class="wrap" id="error" role="alert"></p>
         <dialog aria-labelledby="question">
