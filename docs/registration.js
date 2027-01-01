@@ -11,6 +11,8 @@ const save = document.getElementById("save");
 const back = document.getElementById("back");
 const notice = document.getElementById("save-status");
 const title = document.getElementById("summary-title");
+const receiptContact = document.getElementById("receipt-contact");
+receiptContact.textContent = `更正或撤回请私信微信公众号「西安复旦大学校友会」（${document.getElementById("account-id").textContent}）。`;
 let pending;
 if (endpoint) {
   submit.disabled = save.disabled = false;
@@ -93,6 +95,7 @@ async function submitRegistration() {
     summary.replaceChildren();
     title.textContent = "已收到登记";
     notice.textContent = "同一联系方式只保留首次登记，不会重复录入或覆盖。参加活动和抽奖资格以现场核对为准。";
+    receiptContact.hidden = false;
     save.hidden = true;
     back.textContent = "完成";
   } catch {
@@ -111,6 +114,7 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   if (pending || dialog.open) return;
   const data = new FormData(form);
+  receiptContact.hidden = true;
   summary.replaceChildren();
   addRow("姓名或称呼", data.get("person").trim());
   addRow("复旦校友", fields.affiliation.selectedOptions[0].textContent);
@@ -127,6 +131,8 @@ form.addEventListener("submit", event => {
     if (data.has("remarks")) addRow("与校友的关系", data.get("remarks").trim());
     addRow("抽奖意愿", fields.draw.value === "yes" ? "参加，资格待确认" : fields.draw.value === "no" ? "不参加" : "待确认");
   }
+  const retention = data.get("affiliation") === "yes" ? "alumni-retention" : "guest-retention";
+  addRow("资料保留", document.getElementById(retention).textContent);
   title.textContent = "核对登记单";
   notice.textContent = endpoint ? "请核对资料，尚未提交。" : "目前仅可预览，暂未开放提交。";
   back.textContent = "返回修改";

@@ -46,7 +46,13 @@ details { border-block: 1px solid var(--line); margin-bottom: 16px; }
 summary { padding: 12px 0; color: var(--red); cursor: pointer; font-weight: 600; }
 summary small { margin-left: 8px; font-weight: 400; }
 .privacy { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; }
-.privacy p { font-size: 14px; }
+.privacy h2 { font-size: 17px; }
+.privacy p { margin-top: 8px; font-size: 14px; }
+.privacy strong { margin-right: 10px; color: var(--red); }
+#account-id, #receipt-contact { color: var(--blue); overflow-wrap: anywhere; }
+#account-id { display: inline-block; max-width: 100%; font-weight: 600; user-select: all; }
+#receipt-contact { margin-top: 10px; font-size: 14px; }
+dialog dl:empty { display: none; }
 .actions {
   position: sticky; bottom: 0; margin-top: 18px; background: white; border-top: 1px solid var(--line);
   padding: 12px 0 max(12px, env(safe-area-inset-bottom)); gap: 10px;

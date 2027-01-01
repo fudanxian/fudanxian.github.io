@@ -49,13 +49,28 @@ def check(browser, width, height, enabled):
     el = page.locator
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert "保存到本机" not in el("body").inner_text()
+    account = "fudandaxuexiaoyouhui"
+    expect(el("#account-id")).to_have_text(account)
+    for text in ["一名负责人", "不向其他校友开放", "长期保留", "活动结束后删除", "待确认者按来宾处理", "更正、撤回"]:
+        expect(el(".privacy")).to_contain_text(text)
     el("#person").fill("测试甲")
+    el("#contact").fill("+86 123-4567-8900")
+    el("#attend").check()
+    el("button[value=preview]").click()
+    expect(el("dialog dl")).to_contain_text("活动结束后删除")
+    expect(el("dialog dl")).not_to_contain_text("长期保留")
+    expect(el("#receipt-contact")).to_be_hidden()
+    el("#back").click()
+    el("#attend").uncheck()
+    el("#contact").clear()
     el("#affiliation").select_option("yes")
     el("[name=department]").fill("测试院系")
     assert not el("form").evaluate("e => e.checkValidity()")
     el("#contact").fill("+86 123-4567-8900")
     el("button[value=preview]").click()
     expect(el("dialog")).to_be_visible()
+    expect(el("dialog dl")).to_contain_text("长期保留")
+    expect(el("dialog dl")).not_to_contain_text("活动结束后删除")
     assert not requests
     if not enabled:
         expect(el("#save")).to_be_disabled()
@@ -63,10 +78,14 @@ def check(browser, width, height, enabled):
     else:
         el("#save").click()
         expect(el("#save-status")).to_contain_text("暂时无法确认")
+        expect(el("#receipt-contact")).to_be_hidden()
         assert el("#contact").input_value() == "+86 123-4567-8900"
         assert "role" not in requests[0] and requests[0]["department"] == "测试院系"
         el("#save").evaluate("e => {e.click(); e.click()}")
         expect(el("#summary-title")).to_have_text("已收到登记")
+        expect(el("#receipt-contact")).to_be_visible()
+        expect(el("#receipt-contact")).to_contain_text(account)
+        assert el("dialog").evaluate("e => e.scrollWidth <= e.clientWidth")
         assert len(requests) == 2 and requests[0] == requests[1]
         assert not el("#contact").input_value() and not el("dialog dl").inner_text()
         el("#back").click()
@@ -78,10 +97,15 @@ def check(browser, width, height, enabled):
         el("[name=draw][value=yes]").check()
         assert not el("form").evaluate("e => e.checkValidity()")
         el("[name=remarks]").fill("父亲")
+        el("button[value=preview]").click()
+        expect(el("dialog dl")).to_contain_text("活动结束后删除")
+        expect(el("#receipt-contact")).to_be_hidden()
+        el("#back").click()
         el("button[value=save]").click()
         expect(el("#summary-title")).to_have_text("已收到登记")
         assert len(requests) == 3 and "department" not in requests[2]
         assert requests[2]["remarks"] == "父亲" and requests[2]["draw"] == "yes"
+        assert not any(account in str(req) or "资料保留" in str(req) for req in requests)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("!sessionStorage.length && !localStorage.length")
     assert not errors, errors

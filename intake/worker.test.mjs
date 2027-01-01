@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { validate } from "./registration.mjs";
 import { handle } from "./worker.mjs";
-import { openRecord } from "./open.mjs";
+import { openRecord, retentionAdvice } from "./open.mjs";
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 3072 });
 const env = {
@@ -83,6 +83,22 @@ test("email and WeChat normalization; relatives need a relationship and cannot s
     { ...person, person: "a".repeat(41) }, { ...person, admin: true }, { ...person, draw: "no" }]) {
     assert.equal(validate(item), undefined);
   }
+});
+
+test("retention review uses affiliation, never event role or draw choice, and hides personal fields", async () => {
+  const attendee = { ...person, attend: "on", role: "特邀嘉宾", draw: "yes" };
+  for (const [affiliation, label] of [["yes", "长期保留"], ["no", "活动结束后"], ["pending", "按来宾处理"]]) {
+    const data = { ...attendee, affiliation };
+    const { send, assets } = inbox();
+    assert.equal((await handle(request(data), env, send)).status, 200);
+    const [name, asset] = [...assets][0];
+    const decoded = openRecord(name, JSON.parse(asset.data), privateKey);
+    const advice = retentionAdvice(decoded.record);
+    assert.ok(advice.includes(label));
+    assert.ok(!advice.includes(person.person) && !advice.includes(person.contact));
+  }
+  assert.throws(() => retentionAdvice({ ...attendee, affiliation: "unknown" }));
+  assert.throws(() => retentionAdvice({ ...attendee, affiliation: "no", role: "校友" }));
 });
 
 test("wrong origin, missing limits, invalid data and oversized requests never reach storage", async () => {
