@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#a20d2b">
+    <meta name="description" content="复旦大学西安（陕西）校友会动态，迎新送新、校招、嘉年华和校友走访资讯及往届活动相册。">
+    <title>复旦大学西安（陕西）校友会</title>
+    <link rel="icon" href="./assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body id="top">
+    <header class="site-header">
+      <div class="wrap masthead">
+        <h1>
+          <a class="brand" href="#top" aria-label="复旦大学西安（陕西）校友会">
+            <img class="seal" src="./assets/fudan-seal.png" alt="" width="62" height="62">
+            <img class="wordmark" src="./assets/fudan-wordmark.png" alt="复旦大学" width="132" height="58">
+            <span class="chapter">西安（陕西）校友会<small lang="en">Xi'an (Shaanxi) Alumni Association</small></span>
+          </a>
+        </h1>
+        <button class="menu-toggle icon-button" type="button" aria-label="打开导航"
+                aria-expanded="false" aria-controls="site-navigation" title="打开导航">
+          <img src="./assets/icons/Menu-white.svg" width="21" height="21" alt="">
+        </button>
+        <nav id="site-navigation" aria-label="主要导航">
+          <a href="#top" aria-current="location">首页</a>
+          <a href="#news">校友动态</a>
+          <a href="#programs">年度活动</a>
+          <a href="#gallery">往届相册</a>
+          <a href="#links">友情链接</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap portal">
+      <section class="feature" aria-label="活动掠影" aria-roledescription="轮播">
+        <button type="button" class="feature-photo" aria-haspopup="dialog" title="查看活动相册">
+          <img src="./assets/welcome-group-2025.webp" alt="2025 年迎新送新论坛，新老校友在西安合影" fetchpriority="high">
+        </button>
+        <div class="feature-bar">
+          <div class="feature-info" aria-live="polite" aria-atomic="true">
+            <h2>2025 迎新送新论坛</h2>
+            <p><time datetime="2025-08-23">2025.08.23</time><span>西安</span></p>
+          </div>
+          <div class="controls">
+            <button type="button" class="icon-button prev" aria-label="上一场活动" title="上一场活动">
+              <img src="./assets/icons/ArrowLeft-white.svg" width="18" height="18" alt="">
+            </button>
+            <span class="counter"></span>
+            <button type="button" class="icon-button next" aria-label="下一场活动" title="下一场活动">
+              <img src="./assets/icons/ArrowRight-white.svg" width="18" height="18" alt="">
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="news-section" id="news" aria-labelledby="news-title" tabindex="-1">
+        <div class="section-heading">
+          <h2 id="news-title">校友动态</h2>
+          <span class="subtitle" lang="en">News</span>
+          <span class="news-count" aria-live="polite">共 <span id="visible-count">9</span> 条</span>
+        </div>
+        <div class="filter-tabs" role="group" aria-label="筛选校友动态">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="preview" aria-pressed="false">活动预告</button>
+          <button type="button" data-filter="annual" aria-pressed="false">年度活动</button>
+          <button type="button" data-filter="visits" aria-pressed="false">校友走访</button>
+        </div>
+        <div class="news-list" id="news-list">
+          <article class="news-item notice" data-category="preview annual">
+            <time datetime="2027-01-10"><span>2027.01</span><strong>10</strong></time>
+            <div>
+              <p class="notice-label">活动预告 <span>星期日</span></p>
+              <h3>2027 年度嘉年华</h3>
+              <p>地点、流程及参与方式待确认。</p>
+            </div>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2026-08-15">2026.08.15</time><span>迎新送新</span></div>
+            <h3>
+              <button class="forum-link" type="button" aria-haspopup="dialog" aria-controls="forum-2026">
+                2026 年迎新送新论坛
+                <img src="./assets/icons/ChevronRight-red.svg" width="17" height="17" alt="">
+              </button>
+            </h3>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2026-01-24">2026.01.24</time><span>嘉年华</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/bd/87/c14596a769415/page.htm" target="_blank" rel="noopener noreferrer">
+              西安校友会举行第八届第三次会员大会暨 2026 迎新春嘉年华
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2025-08-23">2025.08.23</time><span>迎新送新</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/5c/f1/c14596a744689/page.htm" target="_blank" rel="noopener noreferrer">
+              2025 迎新送新论坛圆满落幕
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2025-01-12">2025.01.12</time><span>嘉年华</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/f1/32/c14596a717106/page.htm" target="_blank" rel="noopener noreferrer">
+              2025 迎新春嘉年华暨复旦大讲堂盛典
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2024-08-18">2024.08.18</time><span>迎新送新</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/83/7d/c14596a689021/page.htm" target="_blank" rel="noopener noreferrer">
+              2024 年迎新送新论坛
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="visits">
+            <div class="meta"><time datetime="2024-05-26">2024.05.26</time><span>机构参访</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/63/14/c14596a680724/page.psp" target="_blank" rel="noopener noreferrer">
+              走进西北工业大学文化遗产研究院
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="annual">
+            <div class="meta"><time datetime="2024-01-20">2024.01.20</time><span>嘉年华</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/1a/e2/c14596a662242/page.htm" target="_blank" rel="noopener noreferrer">
+              第八届第一次会员大会暨 2024 新春嘉年华
+            </a></h3>
+          </article>
+          <article class="news-item" data-category="visits">
+            <div class="meta"><time datetime="2022-05-12">2022.05.12</time><span>企业走访</span></div>
+            <h3><a href="https://alumni.fudan.edu.cn/c4/f7/c14596a443639/page.htm" target="_blank" rel="noopener noreferrer">
+              西安校友会走进陕西有色金属集团
+            </a></h3>
+          </article>
+        </div>
+        <button class="more-news" type="button" aria-expanded="false" aria-controls="news-list">
+          <span>展开全部动态</span><img src="./assets/icons/ChevronDown-red.svg" width="16" height="16" alt="">
+        </button>
+      </aside>
+
+      <section class="programs" id="programs" aria-labelledby="programs-title">
+        <div class="section-heading">
+          <h2 id="programs-title">年度活动</h2>
+          <span class="subtitle" lang="en">Events</span>
+          <a class="visit-link" href="#news" data-program-filter="visits">企业与机构走访
+            <img src="./assets/icons/ArrowRight-red.svg" width="17" height="17" alt="">
+          </a>
+        </div>
+        <div class="program-grid">
+          <button class="program welcome" type="button" aria-haspopup="dialog" aria-controls="forum-2026" title="2026 年迎新送新论坛议程">
+            <img src="./assets/icons/UsersRound-red.svg" width="32" height="32" alt="">
+            <span><strong>迎新送新</strong><small>2026 年 8 月 15 日</small></span>
+          </button>
+          <div class="program recruitment">
+            <img src="./assets/icons/GraduationCap-red.svg" width="32" height="32" alt="">
+            <span><strong>校招</strong><small>本年度安排待确认</small></span>
+          </div>
+          <a class="program carnival" href="#news" data-program-filter="preview">
+            <img src="./assets/icons/PartyPopper-red.svg" width="32" height="32" alt="">
+            <span><strong>嘉年华</strong><small>2027 年 1 月 10 日</small></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="people" aria-labelledby="people-title">
+        <div class="section-heading">
+          <h2 id="people-title">校友风采</h2>
+          <span class="subtitle" lang="en">People</span>
+        </div>
+        <div class="portraits">
+          <button type="button" class="portrait" data-person="蒲小川" aria-haspopup="dialog">
+            <img class="cover" loading="lazy" alt="">
+            <span class="person-label"><strong>蒲小川</strong>会长</span>
+          </button>
+          <button type="button" class="portrait" data-person="石德忠" aria-haspopup="dialog">
+            <img class="cover" loading="lazy" alt="">
+            <span class="person-label"><strong>石德忠</strong>秘书长</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+        <div class="section-heading">
+          <h2 id="gallery-title">往届相册</h2>
+          <span class="subtitle" lang="en">Gallery</span>
+        </div>
+        <div class="albums"></div>
+        <template id="album-template">
+          <button class="album" type="button" aria-haspopup="dialog">
+            <img class="cover" loading="lazy" alt="">
+            <span class="album-info">
+              <strong></strong>
+              <span><img src="./assets/icons/Images-red.svg" width="16" height="16" alt=""><span class="size"></span></span>
+            </span>
+            <time></time>
+          </button>
+        </template>
+      </section>
+    </main>
+
+    <footer id="links">
+      <div class="wrap">
+        <div class="connections">
+          <h2>友情链接</h2>
+          <div class="account">
+            <img src="./assets/icons/MessagesSquare-white.svg" width="24" height="24" alt="">
+            <div>
+              <strong>西安复旦大学校友会</strong>
+              <span>微信公众号：<span id="account-id">fudandaxuexiaoyouhui</span></span>
+            </div>
+            <button class="copy-button icon-button" type="button" data-copy="fudandaxuexiaoyouhui"
+                    aria-label="复制微信公众号账号" title="复制公众号账号">
+              <img src="./assets/icons/Copy-white.svg" width="17" height="17" alt="">
+            </button>
+            <span class="copy-status" aria-live="polite"></span>
+          </div>
+          <a class="icon-button back-to-top" href="#top" aria-label="返回顶部" title="返回顶部">
+            <img src="./assets/icons/ArrowUp-white.svg" width="18" height="18" alt="">
+          </a>
+        </div>
+        <div class="footer-note">
+          <p>复旦大学西安（陕西）校友会</p>
+          <p>往届报道链接至复旦大学校友总会网站。</p>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="forum-2026" class="forum" aria-labelledby="forum-title">
+      <form method="dialog">
+        <button class="icon-button" aria-label="关闭议程" title="关闭议程" autofocus>
+          <img src="./assets/icons/X-red.svg" width="20" height="20" alt="">
+        </button>
+      </form>
+      <h2 id="forum-title">2026 年迎新送新论坛</h2>
+      <p class="forum-theme">日月复光华，旦星耀三秦</p>
+      <p><time datetime="2026-08-15">2026 年 8 月 15 日（星期六）</time></p>
+      <p>14:00 至 21:00，西安亿融酒店</p>
+      <h3>活动议程</h3>
+      <dl>
+        <dt>14:00</dt><dd>签到，七楼会议厅</dd>
+        <dt>14:30</dt><dd>开场与嘉宾介绍</dd>
+        <dt>14:50</dt><dd>校友论坛、复旦青年说、回陕校友与新生代表发言、合影</dd>
+        <dt>18:00</dt><dd>餐叙，二楼宴会厅</dd>
+      </dl>
+    </dialog>
+
+    <dialog class="viewer" aria-labelledby="album-title">
+      <div class="viewer-header">
+        <h2 id="album-title"></h2>
+        <button type="button" class="close icon-button" aria-label="关闭相册" title="关闭相册" autofocus>
+          <img src="./assets/icons/X-white.svg" width="20" height="20" alt="">
+        </button>
+      </div>
+      <img class="full-photo" alt="">
+      <div class="viewer-footer">
+        <p aria-live="polite"></p>
+        <div class="controls">
+          <button type="button" class="icon-button prev" aria-label="上一张照片" title="上一张照片">
+            <img src="./assets/icons/ArrowLeft-white.svg" width="18" height="18" alt="">
+          </button>
+          <span class="counter"></span>
+          <button type="button" class="icon-button next" aria-label="下一张照片" title="下一张照片">
+            <img src="./assets/icons/ArrowRight-white.svg" width="18" height="18" alt="">
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
