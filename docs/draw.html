@@ -9,9 +9,10 @@
     <title>嘉年华现场抽奖 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./draw.css">
+    <link rel="stylesheet" href="./draw.css?v=stream">
     <script src="./download.js" defer></script>
-    <script src="./draw.js" defer></script>
+    <script src="./draw-stage.js" defer></script>
+    <script src="./draw.js?v=stream" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -26,7 +27,9 @@
     <main>
       <section id="live" aria-labelledby="draw-title">
         <div class="stage">
+          <div id="confetti" aria-hidden="true"></div>
           <div class="wrap stage-top">
+            <span class="chapter-mark"><img src="./assets/fudan-seal.png" width="40" height="40" alt="">复旦大学西安（陕西）校友会</span>
             <time datetime="2027-01-10">2027.01.10　西安</time>
             <button id="fullscreen" type="button" class="icon-button" title="全屏展示" aria-label="全屏展示" hidden>
               <img src="./assets/icons/Maximize-white.svg" alt="" width="18" height="18">
@@ -34,7 +37,7 @@
           </div>
           <div class="wrap display">
             <h1 id="draw-title">2027 年度嘉年华</h1>
-            <div aria-live="polite" aria-atomic="true">
+            <div id="result" aria-live="polite" aria-atomic="true">
               <h2 id="headline">现场抽奖</h2>
               <div id="winners"></div>
             </div>
@@ -53,6 +56,7 @@
             <input id="amount" type="number" inputmode="numeric" value="1" min="1" max="10" required>
           </label>
           <button class="primary" id="start" type="submit">开始抽奖</button>
+          <button class="primary" id="reveal" type="button" hidden>揭晓中奖人</button>
         </form>
         <p class="wrap" id="error" role="alert"></p>
         <dialog aria-labelledby="question">
@@ -67,14 +71,14 @@
       <div class="wrap desk">
         <form id="entry" autocomplete="off">
           <div class="section-heading">
-            <h2><label for="tickets">已核定的抽奖号码</label></h2>
+            <h2><label for="tickets">抽奖名单</label></h2>
             <img src="./assets/icons/PartyPopper-red.svg" width="25" height="25" alt="">
           </div>
-          <p>仅限预录表的抽奖号码列，不含姓名或联系方式。</p>
-          <textarea id="tickets" rows="4" spellcheck="false" placeholder="例如：FD-0017" required></textarea>
+          <p id="entry-note">仅限已核定资格、本人同意现场公布的姓名或称呼。请勿粘贴联系方式。</p>
+          <textarea id="tickets" rows="4" spellcheck="false" aria-describedby="entry-note" placeholder="每行一个姓名或称呼"></textarea>
           <div class="bar">
-            <span>每人一号，最多 500 人</span>
-            <button class="primary" type="submit">导入号码</button>
+            <span id="roster-size" role="status">每人一行，最多 500 人</span>
+            <button class="primary" type="submit">导入名单</button>
           </div>
         </form>
         <section id="records" hidden>
@@ -88,13 +92,13 @@
           <ol id="history" reversed></ol>
           <div class="bar manage">
             <div id="withdraw">
-              <select id="excluded" aria-label="待移除的号码"></select>
-              <button type="button" id="remove">移除号码</button>
+              <select id="excluded" aria-label="待移除的人员"></select>
+              <button type="button" id="remove" disabled>移出名单</button>
             </div>
             <button type="button" id="reset">清空本场</button>
           </div>
         </section>
-        <p class="privacy">本场号码和结果仅留在当前标签页，不与其他设备同步。关闭前请导出记录。</p>
+        <p class="privacy">名单和结果仅在本机当前标签页处理。导出文件含中奖者姓名，请妥善保管，活动结束后清空本场。</p>
       </div>
     </main>
     <footer><div class="wrap"><a href="./index.html">复旦大学西安（陕西）校友会</a></div></footer>

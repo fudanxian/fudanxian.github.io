@@ -8,7 +8,7 @@ const relationship = document.getElementById("relationship");
 const channels = { 手机: ["tel", "手机号码"], 微信: ["text", "微信号"], 邮箱: ["email", "电子邮箱"] };
 const drawMessages = {
   pending: "确认参加前不进入抽奖名单。",
-  yes: "以现场签到时核定的抽奖号码为准。",
+  yes: "签到时请确认抽奖资格和现场展示的姓名或称呼。",
   no: "不参加抽奖，不影响本次活动登记。"
 };
 
