@@ -18,7 +18,7 @@ receiptContact.textContent = `更正或撤回请私信微信公众号「西安�
 let pending;
 if (endpoint) {
   submit.disabled = save.disabled = false;
-  document.getElementById("availability").textContent = "同一联系方式只需登记一次";
+  document.getElementById("availability").hidden = true;
 }
 const channels = { 手机: ["tel", "手机号码"], 微信: ["text", "微信号"], 邮箱: ["email", "电子邮箱"] };
 const drawMessages = {
@@ -93,15 +93,15 @@ async function submitRegistration() {
     }
     if (response.status !== 200 || (await response.json()).status !== "received") throw new Error();
     if (pending !== request) return;
+    notice.textContent = fields.attend.checked ? "参加活动和抽奖资格以现场核对为准。" : "";
     form.reset();
     summary.replaceChildren();
     title.textContent = "已收到登记";
-    notice.textContent = "同一联系方式只保留首次登记，不会重复录入或覆盖。参加活动和抽奖资格以现场核对为准。";
     receiptContact.hidden = false;
     save.hidden = true;
     back.textContent = "完成";
   } catch {
-    if (pending === request) notice.textContent = "暂时无法确认收件，请稍后重试。使用相同联系方式不会重复登记。";
+    if (pending === request) notice.textContent = "暂时无法确认收件，请稍后用原联系方式重试。";
   } finally {
     clearTimeout(timer);
     if (pending === request) {
@@ -133,8 +133,6 @@ form.addEventListener("submit", event => {
     if (data.has("remarks")) addRow("与校友的关系", data.get("remarks").trim());
     addRow("抽奖意愿", fields.draw.value === "yes" ? "参加，资格待确认" : fields.draw.value === "no" ? "不参加" : "待确认");
   }
-  const retention = data.get("affiliation") === "yes" ? "alumni-retention" : "guest-retention";
-  addRow("资料保留", document.getElementById(retention).textContent);
   title.textContent = "核对登记单";
   notice.textContent = endpoint ? "请核对资料，尚未提交。" : "目前仅可预览，暂未开放提交。";
   back.textContent = "返回修改";

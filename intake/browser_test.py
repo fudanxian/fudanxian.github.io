@@ -50,21 +50,35 @@ def check(browser, width, height, enabled):
             return route.fulfill(content_type="text/html; charset=utf-8", body=html)
         return route.fulfill(path=path)
 
-    page.route("**/*", intercept)
+    page.context.route("**/*", intercept)
     page.goto(SITE + "/registration.html")
     el = page.locator
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert "保存到本机" not in el("body").inner_text()
+    visible = el("body").inner_text()
+    for text in ["保存到本机", "登记资料的使用与保管", "Cloudflare", "GitHub", "长期保留", "活动结束后删除", "同一联系方式"]:
+        assert text not in visible
     account = "fudandaxuexiaoyouhui"
     expect(el("#account-id")).to_have_text(account)
-    for text in ["一名负责人", "不向其他校友开放", "长期保留", "活动结束后删除", "待确认者按来宾处理", "更正、撤回"]:
-        expect(el(".privacy")).to_contain_text(text)
+    expect(el(".contact-note")).to_contain_text("更正、撤回")
+    actions = el("form .actions").bounding_box()
+    assert el(".contact-note").bounding_box()["y"] >= actions["y"] + actions["height"]
     el("#person").fill("测试甲")
     el("#contact").fill("+86 123-4567-8900")
+    with page.expect_popup() as popup:
+        page.get_by_role("link", name="隐私说明").click()
+    privacy = popup.value
+    expect(privacy).to_have_url(SITE + "/privacy.html")
+    expect(privacy.locator("#account-id")).to_have_text(account)
+    for text in ["长期保存", "会后删除", "按来宾处理", "一名负责人", "更正或撤回"]:
+        expect(privacy.locator("main")).to_contain_text(text)
+    assert privacy.evaluate("!window.opener && document.documentElement.scrollWidth <= innerWidth")
+    privacy.close()
+    expect(el("#person")).to_have_value("测试甲")
+    expect(el("#contact")).to_have_value("+86 123-4567-8900")
     el("#attend").check()
     el("button[value=preview]").click()
-    expect(el("dialog dl")).to_contain_text("活动结束后删除")
-    expect(el("dialog dl")).not_to_contain_text("长期保留")
+    expect(el("dialog dl")).to_contain_text("嘉年华")
+    expect(el("dialog dl")).not_to_contain_text("资料保留")
     expect(el("#receipt-contact")).to_be_hidden()
     el("#back").click()
     el("#attend").uncheck()
@@ -75,15 +89,15 @@ def check(browser, width, height, enabled):
     el("#contact").fill("+86 123-4567-8900")
     el("button[value=preview]").click()
     expect(el("dialog")).to_be_visible()
-    expect(el("dialog dl")).to_contain_text("长期保留")
-    expect(el("dialog dl")).not_to_contain_text("活动结束后删除")
+    expect(el("dialog dl")).to_contain_text("测试院系")
+    expect(el("dialog dl")).not_to_contain_text("资料保留")
     assert not requests
     if not enabled:
         expect(el("#availability")).to_have_text("暂未开放提交")
         expect(el("#save")).to_be_disabled()
         expect(el("button[value=save]")).to_be_disabled()
     else:
-        expect(el("#availability")).to_have_text("同一联系方式只需登记一次")
+        expect(el("#availability")).to_be_hidden()
         el("#save").click()
         expect(el("#save-status")).to_contain_text("暂时无法确认")
         expect(el("#receipt-contact")).to_be_hidden()
@@ -91,6 +105,7 @@ def check(browser, width, height, enabled):
         assert "role" not in requests[0] and requests[0]["department"] == "测试院系"
         el("#save").evaluate("e => {e.click(); e.click()}")
         expect(el("#summary-title")).to_have_text("已收到登记")
+        expect(el("#save-status")).to_be_empty()
         expect(el("#receipt-contact")).to_be_visible()
         expect(el("#receipt-contact")).to_contain_text(account)
         assert el("dialog").evaluate("e => e.scrollWidth <= e.clientWidth")
@@ -106,11 +121,13 @@ def check(browser, width, height, enabled):
         assert not el("form").evaluate("e => e.checkValidity()")
         el("[name=remarks]").fill("父亲")
         el("button[value=preview]").click()
-        expect(el("dialog dl")).to_contain_text("活动结束后删除")
+        expect(el("dialog dl")).to_contain_text("父亲")
+        expect(el("dialog dl")).not_to_contain_text("资料保留")
         expect(el("#receipt-contact")).to_be_hidden()
         el("#back").click()
         el("button[value=save]").click()
         expect(el("#summary-title")).to_have_text("已收到登记")
+        expect(el("#save-status")).to_have_text("参加活动和抽奖资格以现场核对为准。")
         assert len(requests) == 3 and "department" not in requests[2]
         assert requests[2]["remarks"] == "父亲" and requests[2]["draw"] == "yes"
         assert not any(account in str(req) or "资料保留" in str(req) for req in requests)
