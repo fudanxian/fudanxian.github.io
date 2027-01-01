@@ -14,13 +14,18 @@ main { flex: 1; }
 .stage-top, .bar { justify-content: space-between; }
 .stage-top { margin-top: 16px; min-height: 38px; }
 .stage-top time { font: 16px Georgia, serif; color: #fff2dd; }
-.display { flex: 1; display: grid; align-content: center; padding-block: 14px 30px; }
+.display { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 14px 30px; }
 h1 { font: 700 24px/1.5 var(--serif); }
 #headline { margin: 6px 0; color: #ffe7b1; font: 800 54px/1.4 var(--serif); }
 #counts { font-size: 15px; }
-#winners { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 32px; }
-#winners strong { font: bold 36px/1.35 Arial, sans-serif; }
-#winners strong:only-child { font-size: 68px; }
+#winners { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }
+#winners:empty { display: none; }
+#winners strong { max-width: 100%; overflow-wrap: anywhere; font: 800 38px/1.4 var(--serif); }
+#winners strong:only-child:not(.long-name) { font-size: 68px; }
+@media (min-width: 960px) {
+  #winners:has(:nth-child(9)) strong { min-width: calc(20% - 20px); }
+  #winners:has(:nth-child(6)):not(:has(:nth-child(9))) strong { min-width: calc(25% - 18px); }
+}
 @media (prefers-reduced-motion: no-preference) {
   #winners strong { animation: reveal .6s ease-out both; }
   @keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
@@ -31,8 +36,8 @@ h1 { font: 700 24px/1.5 var(--serif); }
 @media (min-width: 960px) {
   #live:fullscreen h1 { font-size: 32px; }
   #live:fullscreen #headline { font-size: 70px; }
-  #live:fullscreen #winners strong { font-size: 58px; }
-  #live:fullscreen #winners strong:only-child { font-size: 110px; }
+  #live:fullscreen #winners strong { font-size: 52px; }
+  #live:fullscreen #winners strong:only-child:not(.long-name) { font-size: 110px; }
 }
 .desk, #controls, #error { max-width: 740px; }
 .desk { padding-block: 30px; }
@@ -44,7 +49,7 @@ input, select, textarea {
   font: inherit; color: inherit; border: 1px solid #cbd4de; background: white;
   border-radius: 5px; padding: 9px 12px; min-width: 0; min-height: 46px;
 }
-textarea { display: block; width: 100%; margin: 16px 0; resize: vertical; font: 17px/1.5 monospace; }
+textarea { display: block; width: 100%; margin: 16px 0; resize: vertical; }
 button:not(.icon-button) { min-height: 46px; color: var(--blue); }
 button.primary { padding: 10px 22px; background: var(--red); color: white; border-radius: 5px; }
 .primary:hover { background: #851024; }
@@ -57,10 +62,13 @@ button:disabled { opacity: .55; cursor: default; }
 #error:not(:empty) { color: var(--red); padding-top: 16px; }
 #empty { padding-block: 16px; }
 #history { list-style: none; margin: 0; padding: 0; }
-#history li { display: grid; grid-template-columns: 150px 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
+#history li { display: grid; grid-template-columns: 150px minmax(0, 1fr); padding: 14px 0; border-top: 1px solid var(--line); }
 #history b { color: var(--blue); }
 #history div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-#history span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#history span { max-width: 100%; overflow-wrap: anywhere; }
+#withdraw { min-width: 0; max-width: 100%; }
+#excluded { width: 12em; max-width: 50%; }
+#remove { flex: none; }
 .manage { flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
 #export, #reset { color: var(--red); }
 #reset { margin-left: auto; }
@@ -77,7 +85,7 @@ footer { padding: 18px 0; font-size: 14px; }
   #headline { font-size: 34px; }
   #winners { gap: 5px 16px; }
   #winners strong { font-size: 24px; }
-  #winners strong:only-child { font-size: 48px; }
+  #winners strong:only-child:not(.long-name) { font-size: 48px; }
   .desk { padding-block: 18px; }
   .desk h2, dialog h2 { font-size: 20px; }
   #controls { grid-template-columns: 1fr 1fr; padding-block: 16px; gap: 14px; }
