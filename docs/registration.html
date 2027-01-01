@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; form-action 'none'; base-uri 'none'">
+    <meta name="theme-color" content="#a20d2b">
+    <title>校友与来宾登记单 · 复旦大学西安（陕西）校友会</title>
+    <link rel="icon" href="./assets/favicon.png">
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./registration.css">
+    <script src="./download.js" defer></script>
+    <script src="./registration.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap masthead">
+        <a class="brand" href="./index.html" aria-label="复旦大学西安（陕西）校友会首页">
+          <img class="seal" src="./assets/fudan-seal.png" width="62" height="62" alt="">
+          <img class="wordmark" src="./assets/fudan-wordmark.png" width="132" height="58" alt="复旦大学">
+          <span class="chapter">西安（陕西）校友会<small lang="en">Xi'an (Shaanxi) Alumni Association</small></span>
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="topline">
+        <h1>校友与来宾登记单</h1>
+        <span>仅保存到本机，未开放线上提交。</span>
+      </div>
+      <noscript>请启用 JavaScript 后填写登记单。</noscript>
+      <form autocomplete="off" spellcheck="false" method="post">
+        <p class="required-note"><strong>* 必填</strong>校友可单独登记，其他来宾需选择参加嘉年华。</p>
+        <fieldset class="fields" aria-label="基本信息">
+          <label><span class="field-name">姓名或称呼</span>
+            <input id="person" name="person" required pattern=".*\S.*" maxlength="40" placeholder="您的姓名或称呼">
+          </label>
+          <label>是否为复旦校友
+            <select id="affiliation" name="affiliation" aria-controls="profile">
+              <option value="pending">待确认</option>
+              <option value="yes">是</option>
+              <option value="no">否</option>
+            </select>
+          </label>
+          <div class="wide"><label for="contact">联系方式<span class="required" aria-hidden="true">*</span></label>
+            <span class="contact">
+              <select aria-label="联系渠道" id="channel" name="channel">
+                <option>手机</option><option>微信</option><option>邮箱</option>
+              </select>
+              <input id="contact" name="contact" type="tel" required pattern=".*\S.*" maxlength="100" placeholder="手机号码">
+            </span>
+          </div>
+        </fieldset>
+        <fieldset id="profile" aria-label="校友信息" hidden disabled>
+          <details>
+            <summary>在校经历与近况 <small>选填</small></summary>
+            <div class="fields">
+              <label>院系<input name="department" maxlength="60" placeholder="就读时的院系"></label>
+              <label>专业<input name="major" maxlength="60" placeholder="所学专业"></label>
+              <label>学习阶段
+                <select name="stage">
+                  <option value="">请选择</option><option>本科</option><option>硕士</option>
+                  <option>博士</option><option>进修或访学</option><option>其他</option>
+                </select>
+              </label>
+              <label>班级<input name="class" maxlength="40" placeholder="班级或项目名称"></label>
+              <label>入学年份<input name="startYear" inputmode="numeric" maxlength="4" placeholder="例如：2012"></label>
+              <label>毕业年份<input name="endYear" inputmode="numeric" maxlength="4" placeholder="例如：2016"></label>
+              <label>常住城市<input name="city" maxlength="40" placeholder="例如：西安"></label>
+              <label>所在行业<input name="industry" maxlength="60" placeholder="例如：教育"></label>
+              <label>工作单位<input name="employer" maxlength="80" placeholder="单位或机构名称"></label>
+              <label>职务或工作方向<input name="position" maxlength="60" placeholder="目前从事的工作"></label>
+              <label class="wide">感兴趣的活动<input name="interests" maxlength="100" placeholder="例如：读书会、羽毛球、校友走访"></label>
+            </div>
+          </details>
+        </fieldset>
+        <div class="occasion">
+          <div>
+            <h2>2027 年度嘉年华</h2>
+            <p><time datetime="2027-01-10">1 月 10 日　星期日</time> · 西安</p>
+          </div>
+          <label class="check"><input type="checkbox" id="attend" name="attend" aria-controls="event"><span class="field-name">我参加</span></label>
+        </div>
+        <fieldset id="event" hidden disabled>
+          <div class="fields">
+            <label>本场身份
+              <select name="role" aria-controls="relationship">
+                <option>待确认</option><option value="校友">校友</option><option>校友亲属</option><option>校友朋友</option>
+                <option>特邀嘉宾</option><option>兄弟院校代表</option><option>工作人员</option><option>其他</option>
+              </select>
+            </label>
+            <label>同行人登记序号（选填）
+              <input name="companion" inputmode="numeric" maxlength="4" pattern="(?!0+$)[0-9]{1,4}" title="请输入 1 至 9999 的登记序号" placeholder="与亲友同行时可填">
+            </label>
+            <label class="wide" id="relationship" hidden><span class="field-name">与校友的关系</span>
+              <input name="remarks" disabled required pattern=".*\S.*" maxlength="40" placeholder="例如：配偶、父亲、女儿">
+            </label>
+          </div>
+          <div class="section-heading">
+            <h2>现场抽奖</h2>
+            <img src="./assets/icons/PartyPopper-red.svg" width="23" height="23" alt="">
+          </div>
+          <p>校友和来宾均可参加，现场只展示抽奖号码。</p>
+          <div class="options" role="group" aria-label="本次抽奖意愿">
+            <label><input type="radio" name="draw" value="pending" checked>待确认</label>
+            <label><input type="radio" name="draw" value="yes">参加</label>
+            <label><input type="radio" name="draw" value="no">不参加</label>
+          </div>
+          <p class="status" aria-live="polite" id="draw-status"></p>
+        </fieldset>
+        <div class="privacy">
+          <p>登记单含联系方式，供本人核对或现场出示，请勿在群内转发。网站不接收资料，保存不代表报名成功或获得抽奖资格。</p>
+        </div>
+        <div class="actions">
+          <button type="reset">清空</button>
+          <button type="submit" value="preview">预览</button>
+          <button type="submit" value="save" class="primary">保存到本机</button>
+        </div>
+      </form>
+      <dialog aria-labelledby="summary-title">
+        <h2 id="summary-title">核对登记单</h2>
+        <p id="save-status" role="status"></p>
+        <dl></dl>
+        <div class="actions">
+          <button type="button" id="back">返回修改</button>
+          <button type="button" id="save" class="primary">保存到本机</button>
+        </div>
+      </dialog>
+    </main>
+    <footer>
+      <div class="wrap"><a href="./index.html">复旦大学西安（陕西）校友会</a></div>
+    </footer>
+  </body>
+</html>
