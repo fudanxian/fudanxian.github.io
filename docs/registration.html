@@ -11,8 +11,8 @@
     <title>校友与来宾登记单 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./registration.css?v=retention">
-    <script src="./registration.js?v=submit" defer></script>
+    <link rel="stylesheet" href="./registration.css?v=brief">
+    <script src="./registration.js?v=brief" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -27,8 +27,9 @@
     <main class="wrap">
       <div class="topline">
         <h1>校友与来宾登记单</h1>
-        <span id="availability">暂未开放提交</span>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">隐私说明</a>
       </div>
+      <p id="availability">暂未开放提交</p>
       <noscript>请启用 JavaScript 后填写登记单。</noscript>
       <form autocomplete="off" spellcheck="false" method="post">
         <p class="required-note"><strong>* 必填</strong>校友可单独登记，其他来宾需选择参加嘉年华。</p>
@@ -109,20 +110,14 @@
           </div>
           <p class="status" aria-live="polite" id="draw-status"></p>
         </fieldset>
-        <section class="privacy" aria-labelledby="privacy-title">
-          <h2 id="privacy-title">登记资料的使用与保管</h2>
-          <p>资料经 Cloudflare 加密后存入 GitHub 私有区，由校友会指定的一名负责人保管，不向其他校友开放。</p>
-          <p><strong>复旦校友</strong><span id="alumni-retention">校友资料长期保留，用于校友联络，可随时申请撤回。</span></p>
-          <p><strong>其他来宾</strong><span id="guest-retention">资料仅用于本次嘉年华签到和抽奖核对，活动结束后删除。</span>校友身份待确认者按来宾处理。</p>
-          <p>同一联系方式只保留首次登记。如需更正、撤回或与亲友共用联系方式，请私信微信公众号「西安复旦大学校友会」：
-            <span id="account-id" lang="en">fudandaxuexiaoyouhui</span></p>
-        </section>
         <div class="actions">
           <button type="reset">清空</button>
           <button type="submit" value="preview">预览</button>
           <button type="submit" value="save" class="primary" disabled>提交登记</button>
         </div>
       </form>
+      <p class="contact-note">如需更正、撤回或与亲友共用联系方式，请私信公众号<span>「西安复旦大学校友会」</span>：
+        <span id="account-id" lang="en">fudandaxuexiaoyouhui</span></p>
       <dialog aria-labelledby="summary-title">
         <h2 id="summary-title">核对登记单</h2>
         <p id="save-status" role="status"></p>
