@@ -286,6 +286,12 @@ nav [aria-current]::after {
 .notice .notice-label { color: var(--red); font-size: 12px; font-weight: 600; }
 .notice-label span { margin-left: 8px; font-weight: 400; }
 .notice h3 { margin: 2px 0; font: 800 20px/1.45 var(--serif); color: #81223a; }
+.notice .registration-link {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 5px;
+  color: var(--red); font-size: 14px; font-weight: 600;
+}
+.notice .registration-link::after { content: none; }
+.registration-link:hover, .footer-note a:hover { text-decoration: underline; }
 .more-news { display: none; }
 
 /* Activities and albums */
