@@ -7,6 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / "docs"
 SITE = "https://fudanxian.github.io"
+PRODUCTION = "https://fudanxian-registration.zhaokaipeter.workers.dev"
 INBOX = "https://inbox.example.invalid"
 
 
@@ -36,11 +37,16 @@ def check(browser, width, height, enabled):
             return route.abort()
         path = (ROOT / urlsplit(req.url).path.lstrip("/")).resolve()
         assert path.is_relative_to(ROOT)
-        if enabled and path.name == "registration.html":
+        if path.name == "registration.html":
             html = path.read_text(encoding="utf-8")
-            html = html.replace("connect-src 'none'", "connect-src " + INBOX)
-            html = html.replace('name="registration-endpoint" content=""',
-                                f'name="registration-endpoint" content="{INBOX}/register"')
+            assert f"connect-src {PRODUCTION};" in html
+            assert f'name="registration-endpoint" content="{PRODUCTION}/register"' in html
+            if enabled:
+                html = html.replace(PRODUCTION, INBOX)
+            else:
+                html = html.replace("connect-src " + PRODUCTION, "connect-src 'none'")
+                html = html.replace(f'content="{PRODUCTION}/register"', 'content=""')
+            assert PRODUCTION not in html
             return route.fulfill(content_type="text/html; charset=utf-8", body=html)
         return route.fulfill(path=path)
 
@@ -73,9 +79,11 @@ def check(browser, width, height, enabled):
     expect(el("dialog dl")).not_to_contain_text("活动结束后删除")
     assert not requests
     if not enabled:
+        expect(el("#availability")).to_have_text("暂未开放提交")
         expect(el("#save")).to_be_disabled()
         expect(el("button[value=save]")).to_be_disabled()
     else:
+        expect(el("#availability")).to_have_text("同一联系方式只需登记一次")
         el("#save").click()
         expect(el("#save-status")).to_contain_text("暂时无法确认")
         expect(el("#receipt-contact")).to_be_hidden()
@@ -115,6 +123,12 @@ def check(browser, width, height, enabled):
 if __name__ == "__main__":
     with sync_playwright() as engine:
         edge = engine.chromium.launch(channel="msedge")
+        local = edge.new_page(offline=True)
+        local.goto((ROOT / "registration.html").as_uri())
+        expect(local.locator("#availability")).to_have_text("暂未开放提交")
+        expect(local.locator("button[value=save]")).to_be_disabled()
+        expect(local.locator("#attend")).to_have_attribute("required", "")
+        local.close()
         check(edge, 390, 844, False)
         for w, h in [(320, 720), (390, 844), (768, 920), (1440, 900)]:
             check(edge, w, h, True)

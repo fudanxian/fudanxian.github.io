@@ -5,7 +5,9 @@ const summary = dialog.querySelector("dl");
 const profile = document.getElementById("profile");
 const activity = document.getElementById("event");
 const relationship = document.getElementById("relationship");
-const endpoint = document.querySelector('meta[name="registration-endpoint"]').content;
+const endpoint = location.origin === "https://fudanxian.github.io"
+  ? document.querySelector('meta[name="registration-endpoint"]').content
+  : "";
 const submit = form.querySelector('[value="save"]');
 const save = document.getElementById("save");
 const back = document.getElementById("back");
