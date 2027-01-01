@@ -1,0 +1,16 @@
+# Only reviewed site files belong in docs/. Keep local drafts out of Git.
+/*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/docs/
+
+.env
+.env.*
+*.pem
+*.key
+*.xlsx
+*.xls
+*.csv
+Thumbs.db
+.DS_Store
