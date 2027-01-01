@@ -4,14 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; form-action 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta name="registration-endpoint" content="">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#a20d2b">
     <title>校友与来宾登记单 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./registration.css">
-    <script src="./download.js" defer></script>
-    <script src="./registration.js?v=names" defer></script>
+    <link rel="stylesheet" href="./registration.css?v=retention">
+    <script src="./registration.js?v=retention" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -26,7 +27,7 @@
     <main class="wrap">
       <div class="topline">
         <h1>校友与来宾登记单</h1>
-        <span>仅保存到本机，未开放线上提交。</span>
+        <span id="availability">暂未开放提交</span>
       </div>
       <noscript>请启用 JavaScript 后填写登记单。</noscript>
       <form autocomplete="off" spellcheck="false" method="post">
@@ -108,22 +109,28 @@
           </div>
           <p class="status" aria-live="polite" id="draw-status"></p>
         </fieldset>
-        <div class="privacy">
-          <p>登记单含联系方式，供本人核对或现场出示，请勿在群内转发。网站不接收资料，保存不代表报名成功或获得抽奖资格。</p>
-        </div>
+        <section class="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">登记资料的使用与保管</h2>
+          <p>资料经 Cloudflare 加密后存入 GitHub 私有区，由校友会指定的一名负责人保管，不向其他校友开放。</p>
+          <p><strong>复旦校友</strong><span id="alumni-retention">校友资料长期保留，用于校友联络，可随时申请撤回。</span></p>
+          <p><strong>其他来宾</strong><span id="guest-retention">资料仅用于本次嘉年华签到和抽奖核对，活动结束后删除。</span>校友身份待确认者按来宾处理。</p>
+          <p>同一联系方式只保留首次登记。如需更正、撤回或与亲友共用联系方式，请私信微信公众号「西安复旦大学校友会」：
+            <span id="account-id" lang="en">fudandaxuexiaoyouhui</span></p>
+        </section>
         <div class="actions">
           <button type="reset">清空</button>
           <button type="submit" value="preview">预览</button>
-          <button type="submit" value="save" class="primary">保存到本机</button>
+          <button type="submit" value="save" class="primary" disabled>提交登记</button>
         </div>
       </form>
       <dialog aria-labelledby="summary-title">
         <h2 id="summary-title">核对登记单</h2>
         <p id="save-status" role="status"></p>
         <dl></dl>
+        <p id="receipt-contact" hidden></p>
         <div class="actions">
           <button type="button" id="back">返回修改</button>
-          <button type="button" id="save" class="primary">保存到本机</button>
+          <button type="button" id="save" class="primary" disabled>提交登记</button>
         </div>
       </dialog>
     </main>
