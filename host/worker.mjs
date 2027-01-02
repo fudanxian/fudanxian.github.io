@@ -1,5 +1,6 @@
 import page from "./site/draw.html";
 import draw from "./site/draw.js";
+import roster from "./site/roster.js";
 import stage from "./site/draw-stage.js";
 import download from "./site/download.js";
 import layout from "./site/draw.css";
@@ -18,6 +19,7 @@ const files = new Map([
   ["/", ["text/html; charset=utf-8", page]],
   ["/draw.html", ["text/html; charset=utf-8", page]],
   ["/draw.js", ["text/javascript; charset=utf-8", draw]],
+  ["/roster.js", ["text/javascript; charset=utf-8", roster]],
   ["/draw-stage.js", ["text/javascript; charset=utf-8", stage]],
   ["/download.js", ["text/javascript; charset=utf-8", download]],
   ["/styles.css", ["text/css; charset=utf-8", styles]],
