@@ -50,10 +50,15 @@ summary small { margin-left: 8px; font-weight: 400; }
 .contact-note span { display: inline-block; max-width: 100%; }
 .privacy-notice h2 { margin: 24px 0 6px; font-size: 17px; }
 .privacy-notice p { color: #485c70; }
-#account-id, #receipt-contact { color: var(--blue); overflow-wrap: anywhere; }
-#account-id { display: inline-block; max-width: 100%; font-weight: 600; user-select: all; }
-#receipt-contact { margin-top: 10px; font-size: 14px; }
-dialog dl:empty { display: none; }
+#account-id { display: inline-block; max-width: 100%; font-weight: 600; user-select: all; color: var(--blue); overflow-wrap: anywhere; }
+#receipt { padding: 24px 0; margin-bottom: 20px; border-block: 1px solid var(--line); }
+#receipt-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font: 800 24px/1.4 var(--serif); }
+#receipt-title::before {
+  content: ""; width: 30px; height: 30px; border-radius: 50%;
+  background: #126854 url("./assets/icons/Check-white.svg") center / 22px no-repeat;
+}
+.receipt-links { display: flex; gap: 26px; margin-top: 14px; }
+.receipt-links a { padding: 10px 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .actions {
   position: sticky; bottom: 0; margin-top: 18px; background: white; border-top: 1px solid var(--line);
   padding: 12px 0 max(12px, env(safe-area-inset-bottom)); gap: 10px;
@@ -64,7 +69,6 @@ button[type=reset]:hover { text-decoration: underline; }
 .actions .primary { background: var(--red); color: white; font-weight: 600; padding-inline: 22px; }
 .actions .primary:enabled:hover { background: #851024; }
 .actions button:disabled { cursor: not-allowed; opacity: .65; }
-button[value=preview] { border: 1px solid #cbd4de; }
 input:user-invalid { border-color: var(--red) !important; }
 dialog { width: min(92%, 480px); max-height: 88dvh; border: none; border-radius: 6px; padding: 22px; color: var(--ink); }
 dialog::backdrop { background: #14192966; }
@@ -72,7 +76,7 @@ dialog h2 { font: 800 22px/1.5 var(--serif); }
 dialog dl { display: grid; grid-template-columns: 7em minmax(0, 1fr); row-gap: 10px; font-size: 15px; }
 dialog dt { color: var(--muted); }
 dialog dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
-dialog .actions { margin-bottom: -20px; bottom: -22px; }
+dialog .actions { position: static; padding-bottom: 0; }
 #save-status { margin-top: 6px; color: var(--red); }
 footer { padding: 18px 0; font-size: 14px; }
 @media (max-width: 560px) {
