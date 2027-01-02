@@ -1,6 +1,6 @@
 # 复旦大学西安（陕西）校友会
 
-[访问网站](https://fudanxian.github.io/) · [首页源文件](docs/index.html)
+[访问网站](https://fudanxian.github.io/) · [功能与现场操作手册](FEATURES.md) · [首页源文件](docs/index.html)
 
 网站展示校友动态、迎新送新、校招、嘉年华、企业与机构走访以及往届活动相册。
 
@@ -27,4 +27,4 @@ GitHub Pages 从 `main` 分支的 `docs/` 目录发布，无需构建。可在�
 
 GitHub 仅管理代码、文档和公开站点，不存放登记资料或备份。收件服务连接档案库和活动库；现场服务只连接活动库。Pages 仅发布 `docs/`，不会部署 `host/`、`intake/` 或自动开放收件。服务独立上线和停用；回滚页面不会删除已有资料。回滚官网时不得恢复原公开抽奖页面。
 
-回归检查仅使用虚构数据。登记见[收件服务验证](intake/README.md#验证)，签到与开奖见[隔离演练](host/README.md#隔离演练)。切换前参照[上线与回退](checkin/README.md#上线与回退)另行审批，文档不代表线上已切换。
+本届双库版本已于 2027 年 1 月 2 日[上线并核验](https://github.com/fudanxian/fudanxian.github.io/pull/18#issuecomment-8299004534)。回归检查仅使用虚构数据。登记见[收件服务验证](intake/README.md#验证)，签到与开奖见[隔离演练](host/README.md#隔离演练)。后续切换参照[上线与回退](checkin/README.md#上线与回退)另行审批。
