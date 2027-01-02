@@ -46,27 +46,28 @@ export function validate(input) {
 }
 
 const bytes = new TextEncoder();
-const base64 = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer)));
-const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+export const base64 = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer)));
+export const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 
 export async function seal({ record, identity }, env) {
   const secret = decode(env.INDEX_KEY);
   if (secret.length !== 32) throw new Error("Invalid index key");
   const hmac = await crypto.subtle.importKey("raw", secret, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const digest = await crypto.subtle.sign("HMAC", hmac, bytes.encode(`registration-2027:${identity}`));
-  const name = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("") + ".bin";
+  const id = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
 
-  // Only the offline custodian has the private key. Bind the ciphertext to its asset name.
+  // Only the offline custodian has the private key. Bind the archive to its row.
   const recipient = await crypto.subtle.importKey("spki", decode(env.RECIPIENT_SPKI),
     { name: "RSA-OAEP", hash: "SHA-256" }, false, ["wrapKey"]);
   if (recipient.algorithm.modulusLength < 3072) throw new Error("Invalid recipient key");
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const wrapped = await crypto.subtle.wrapKey("raw", key, recipient, "RSA-OAEP");
-  const data = bytes.encode(JSON.stringify({ receivedAt: new Date().toISOString(), record }));
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes.encode(name) }, key, data);
-  const body = bytes.encode(JSON.stringify({
+  const receivedAt = new Date().toISOString();
+  const data = bytes.encode(JSON.stringify({ receivedAt, record }));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes.encode(id) }, key, data);
+  const envelope = JSON.stringify({
     version: 1, wrapped: base64(wrapped), iv: base64(iv), ciphertext: base64(ciphertext)
-  }));
-  return { name, body };
+  });
+  return { id, envelope, receivedAt };
 }

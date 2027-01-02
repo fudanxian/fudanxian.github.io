@@ -1,6 +1,6 @@
 export function validName(name) {
   return typeof name === "string" && name.length <= 40 && /^\p{L}[\p{L}\p{M} .·'’()（）-]*$/u.test(name)
-    && !["姓名", "姓名或称呼", "联系方式", "手机号", "微信", "邮箱"].includes(name);
+    && !["姓名", "姓名或称呼", "联系方式", "手机号", "微信", "邮箱", "待核对称呼"].includes(name);
 }
 
 export const nameKey = name => name.normalize("NFKC").toLowerCase().replace(/\s/g, "");

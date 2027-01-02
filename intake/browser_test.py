@@ -85,8 +85,9 @@ def check(browser, width, height, enabled):
     privacy = popup.value
     expect(privacy).to_have_url(SITE + "/privacy.html")
     expect(privacy.locator("#account-id")).to_have_text(account)
-    for text in ["长期保存", "会后删除", "按来宾处理", "一名负责人", "更正或撤回"]:
+    for text in ["长期保存", "会后删除", "按来宾处理", "一名负责人", "更正或撤回", "Cloudflare D1"]:
         expect(privacy.locator("main")).to_contain_text(text)
+    expect(privacy.locator("main")).not_to_contain_text("GitHub")
     assert privacy.evaluate("!window.opener && document.documentElement.scrollWidth <= innerWidth")
     privacy.close()
     expect(el("#person")).to_have_value("测试甲")

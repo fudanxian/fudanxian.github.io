@@ -95,18 +95,15 @@ h1 { font: 700 24px/1.5 var(--serif); }
 }
 .desk, #controls, #error { max-width: 740px; }
 .desk { padding-block: 30px; }
-.section-heading { margin-bottom: 6px; }
 .desk h2, dialog h2 { font: 800 22px/1.5 var(--serif); }
 .desk p, .bar span, dialog p { color: #485c70; font-size: 15px; }
 #checkin { padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
-#connection, #legacy { margin: 8px 0 16px; }
+#connection { margin: 8px 0 16px; }
 #checkin .bar { flex-wrap: wrap; }
-.privacy { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
-input, select, textarea {
+input, select {
   font: inherit; color: inherit; border: 1px solid #cbd4de; background: white;
   border-radius: 5px; padding: 9px 12px; min-width: 0; min-height: 46px;
 }
-textarea { display: block; width: 100%; margin: 16px 0; resize: vertical; }
 button:not(.icon-button) { min-height: 46px; color: var(--blue); }
 button.primary { padding: 10px 22px; background: var(--red); color: white; border-radius: 5px; }
 .primary:hover { background: #851024; }

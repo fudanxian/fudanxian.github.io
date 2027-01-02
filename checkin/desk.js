@@ -2,48 +2,26 @@
 
 const el = id => document.getElementById(id);
 const dialog = document.querySelector("dialog");
-let code, hostOrigin, current, selected;
+let current = { rows: [] }, selected;
 let busy = false;
+let ready = false;
 
 async function request(path, body = {}) {
   const res = await fetch(path, {
-    method: "POST", redirect: "error", credentials: "omit", cache: "no-store",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${code}` },
+    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10000),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error();
+  if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
-
-// Only the authenticated host window that opened this desk can ask for
-// a snapshot. The local login, search results and contact hints stay here.
-function notify() {
-  if (!hostOrigin || !window.opener || window.opener.closed) return;
-  window.opener.postMessage({ type: "checkin-status", revision: current.revision,
-    ready: !busy && current.ready }, hostOrigin);
-}
-window.addEventListener("message", async event => {
-  if (!hostOrigin || event.origin !== hostOrigin || event.source !== window.opener ||
-      event.data?.type !== "checkin-read" || !event.ports[0]) return;
-  const port = event.ports[0];
-  try {
-    if (busy || !current.ready) throw new Error();
-    const rows = await request("/roster");
-    port.postMessage(rows);
-  } catch {
-    port.postMessage(null);
-  } finally {
-    port.close();
-  }
-});
-setInterval(notify, 2500);
 
 function openConfirmation(row) {
   selected = row;
   el("title").textContent = row.person;
   el("identity").textContent = row.hint;
   el("display").hidden = el("name").disabled = !!row.name;
-  el("name").value = row.person;
+  el("name").value = row.person === "待核对称呼" ? "" : row.person;
   el("question").textContent = row.name ? "撤销签到后，此人将不再参与后续抽奖。"
     : "本人已到场、符合资格，并同意参加抽奖和展示以上称呼？";
   el("save").textContent = row.name ? "确认撤销" : "确认签到";
@@ -82,52 +60,33 @@ function render() {
     return item;
   }));
   el("none").hidden = !!rows.length;
-  el("rows").inert = busy || !current.ready;
+  el("rows").inert = busy || !ready;
 }
 
-async function refresh() {
-  if (busy) return;
-  busy = el("refresh").disabled = el("rows").inert = true;
-  el("refresh").textContent = "更新中…";
-  el("notice").textContent = "";
-  notify();
-  try {
-    current = await request("/refresh");
-  } catch {
-    current.ready = false;
-    el("notice").textContent = "登记未更新，已暂停签到和开奖。请检查连接和收件配置后重试。";
-  } finally {
-    busy = el("refresh").disabled = false;
-    el("refresh").textContent = "刷新登记";
-    render();
-    notify();
-  }
-}
-
-el("login").onsubmit = async event => {
-  event.preventDefault();
-  if (busy) return;
+async function refresh(manual = false) {
+  if (busy || dialog.open) return;
   busy = true;
-  code = el("code").value.trim();
-  el("code").value = "";
+  el("rows").inert = true;
+  if (manual) el("refresh").textContent = "更新中…";
   try {
-    current = await request("/view");
-    hostOrigin = current.hostOrigin;
+    const next = await request("/api/desk");
+    if (dialog.open) return;
+    current = next;
+    ready = true;
+    el("notice").textContent = "";
   } catch {
-    el("notice").textContent = "无法进入签到台，请核对口令和本机服务。";
-    return;
+    ready = false;
+    current = { rows: [] };
+    el("notice").textContent = "未能同步登记，已暂停签到。请检查网络和登录状态后刷新。";
   } finally {
     busy = false;
+    el("refresh").textContent = "刷新登记";
+    render();
   }
-  el("login").hidden = true;
-  el("notice").textContent = "";
-  el("desk").hidden = el("refresh").hidden = false;
-  if (!current.ready) return refresh();
-  render();
-  notify();
-};
+}
+
 el("query").oninput = el("filter").onchange = render;
-el("refresh").onclick = refresh;
+el("refresh").onclick = () => refresh(true);
 el("cancel").onclick = () => dialog.close();
 dialog.oncancel = event => { if (busy) event.preventDefault(); };
 el("check").onsubmit = async event => {
@@ -135,14 +94,22 @@ el("check").onsubmit = async event => {
   if (busy) return;
   busy = el("save").disabled = el("cancel").disabled = true;
   try {
-    current = await request("/confirm", { id: selected.id, revision: current.revision, confirmed: true,
+    current = await request("/api/confirm", { id: selected.id, version: selected.version, confirmed: true,
       name: selected.name ? null : el("name").value });
     dialog.close();
-  } catch {
-    el("problem").textContent = "未确认。请核对称呼是否重复、含编号或联系方式，必要时刷新登记。";
+  } catch (problem) {
+    if (["400", "409"].includes(problem.message)) {
+      el("problem").textContent = "未确认。请检查称呼是否重复、含编号或联系方式。如他人已操作，请取消并刷新登记。";
+    } else {
+      dialog.close();
+      ready = false;
+      el("notice").textContent = "操作结果待核对，请刷新登记。";
+    }
   } finally {
     busy = el("save").disabled = el("cancel").disabled = false;
     render();
-    notify();
   }
 };
+refresh(true);
+setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
