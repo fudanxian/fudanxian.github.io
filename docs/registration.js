@@ -8,16 +8,14 @@ const relationship = document.getElementById("relationship");
 const endpoint = location.origin === "https://fudanxian.github.io"
   ? document.querySelector('meta[name="registration-endpoint"]').content
   : "";
-const submit = form.querySelector('[value="save"]');
 const save = document.getElementById("save");
 const back = document.getElementById("back");
 const notice = document.getElementById("save-status");
-const title = document.getElementById("summary-title");
-const receiptContact = document.getElementById("receipt-contact");
-receiptContact.textContent = `更正或撤回请私信微信公众号「西安复旦大学校友会」（${document.getElementById("account-id").textContent}）。`;
+const receipt = document.getElementById("receipt");
+let reviewed;
 let pending;
 if (endpoint) {
-  submit.disabled = save.disabled = false;
+  save.disabled = false;
   document.getElementById("availability").hidden = true;
 }
 const channels = { 手机: ["tel", "手机号码"], 微信: ["text", "微信号"], 邮箱: ["email", "电子邮箱"] };
@@ -68,19 +66,20 @@ function addRow(label, value) {
 }
 
 async function submitRegistration() {
-  if (!endpoint || pending || !dialog.open || save.hidden) return;
+  if (!endpoint || pending || !dialog.open || !reviewed) return;
   const request = new AbortController();
   pending = request;
   const timer = setTimeout(() => request.abort(), 20000);
-  submit.disabled = back.disabled = save.disabled = true;
+  back.disabled = save.disabled = true;
   notice.textContent = "正在提交，请稍候…";
   dialog.scrollTop = 0;
   try {
     const response = await fetch(endpoint, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      body: JSON.stringify(Object.fromEntries(reviewed)),
       credentials: "omit", redirect: "error", cache: "no-store", signal: request.signal
     });
+    if (pending !== request) return;
     if (response.status === 400) {
       notice.textContent = "未提交，请返回核对姓名、联系方式和活动信息。";
       return;
@@ -91,33 +90,28 @@ async function submitRegistration() {
     }
     if (response.status !== 200 || (await response.json()).status !== "received") throw new Error();
     if (pending !== request) return;
-    notice.textContent = "";
-    if (fields.attend.checked) {
-      notice.textContent = fields.draw.value === "yes" ? "参加活动和抽奖资格以现场核对为准。" : "参加活动以现场核对为准。";
-    }
+    dialog.close();
     form.reset();
-    summary.replaceChildren();
-    title.textContent = "已收到登记";
-    receiptContact.hidden = false;
-    save.hidden = true;
-    back.textContent = "完成";
+    form.hidden = true;
+    receipt.hidden = false;
+    document.getElementById("receipt-title").focus();
   } catch {
-    if (pending === request) notice.textContent = "暂时无法确认收件，请稍后用原联系方式重试。";
+    if (pending === request) notice.textContent = "暂时无法确认收件，请稍后用原渠道和原联系方式重试。";
   } finally {
     clearTimeout(timer);
     if (pending === request) {
       pending = null;
-      submit.disabled = back.disabled = save.disabled = false;
-      if (save.hidden) back.focus();
+      back.disabled = save.disabled = false;
     }
   }
 }
 
 form.addEventListener("submit", event => {
   event.preventDefault();
-  if (pending || dialog.open) return;
+  if (pending || dialog.open || form.hidden) return;
   const data = new FormData(form);
-  receiptContact.hidden = true;
+  // Send the same values the visitor reviewed, even if autofill changes the form later.
+  reviewed = data;
   summary.replaceChildren();
   addRow("姓名或称呼", data.get("person").trim());
   addRow("复旦校友", fields.affiliation.selectedOptions[0].textContent);
@@ -134,12 +128,8 @@ form.addEventListener("submit", event => {
     if (data.has("remarks")) addRow("与校友的关系", data.get("remarks").trim());
     addRow("抽奖意愿", data.get("draw") === "yes" ? "参加" : "不参加");
   }
-  title.textContent = "核对登记单";
-  notice.textContent = endpoint ? "请核对资料，尚未提交。" : "目前仅可预览，暂未开放提交。";
-  back.textContent = "返回修改";
-  save.hidden = false;
+  notice.textContent = endpoint ? "尚未提交，请核对以下信息。" : "目前仅可预览，暂未开放提交。";
   dialog.showModal();
-  if (event.submitter?.value === "save") submitRegistration();
   dialog.scrollTop = 0;
 });
 
@@ -159,11 +149,15 @@ save.addEventListener("click", submitRegistration);
 dialog.addEventListener("cancel", event => {
   if (pending) event.preventDefault();
 });
-dialog.addEventListener("close", () => summary.replaceChildren());
+dialog.addEventListener("close", () => {
+  if (dialog.open) return;
+  reviewed = null;
+  summary.replaceChildren();
+});
 window.addEventListener("pagehide", () => {
   pending?.abort();
   pending = null;
-  submit.disabled = save.disabled = !endpoint;
+  save.disabled = !endpoint;
   back.disabled = false;
   dialog.close();
   form.reset();

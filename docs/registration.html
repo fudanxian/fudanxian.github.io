@@ -11,8 +11,8 @@
     <title>校友与来宾登记单 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./registration.css?v=brief">
-    <script src="./registration.js?v=attendance" defer></script>
+    <link rel="stylesheet" href="./registration.css?v=review">
+    <script src="./registration.js?v=review" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -111,20 +111,27 @@
         </fieldset>
         <div class="actions">
           <button type="reset">清空</button>
-          <button type="submit" value="preview">预览</button>
-          <button type="submit" value="save" class="primary" disabled>提交登记</button>
+          <button type="submit" value="preview" class="primary" aria-haspopup="dialog">预览登记单</button>
         </div>
       </form>
+      <section id="receipt" aria-labelledby="receipt-title" hidden>
+        <h2 id="receipt-title" tabindex="-1">已收到登记</h2>
+        <p>无需再次提交。重复登记以首次资料为准。</p>
+        <p>如已报名抽奖，请到场后找工作人员签到。</p>
+        <div class="receipt-links">
+          <a href="./index.html">返回首页</a>
+          <a href="./registration.html">为他人登记</a>
+        </div>
+      </section>
       <p class="contact-note">如需更正、撤回或与亲友共用联系方式，请私信公众号<span>「西安复旦大学校友会」</span>：
         <span id="account-id" lang="en">fudandaxuexiaoyouhui</span></p>
-      <dialog aria-labelledby="summary-title">
-        <h2 id="summary-title">核对登记单</h2>
+      <dialog aria-labelledby="summary-title" aria-describedby="save-status">
+        <h2 id="summary-title" tabindex="-1" autofocus>核对登记单</h2>
         <p id="save-status" role="status"></p>
         <dl></dl>
-        <p id="receipt-contact" hidden></p>
         <div class="actions">
           <button type="button" id="back">返回修改</button>
-          <button type="button" id="save" class="primary" disabled>提交登记</button>
+          <button type="button" id="save" class="primary" disabled>确认提交</button>
         </div>
       </dialog>
     </main>

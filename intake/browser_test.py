@@ -1,4 +1,5 @@
 """Exercise the real Pages files with an intercepted HTTPS inbox; no external requests."""
+from os import environ
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -53,6 +54,30 @@ def check(browser, width, height, enabled):
     page.context.route("**/*", intercept)
     page.goto(SITE + "/registration.html")
     el = page.locator
+    preview = el("form button[type=submit]")
+
+    def capture(name):
+        if environ.get("PREVIEW_DIR"):
+            page.screenshot(path=Path(environ["PREVIEW_DIR"]) / f"{name}-{width}.png")
+
+    def verify_receipt():
+        expect(el("#receipt-title")).to_be_visible()
+        expect(el("#receipt-title")).to_have_text("已收到登记")
+        expect(el("#receipt-title")).to_be_focused()
+        expect(el("#receipt")).to_contain_text("首次")
+        expect(el("form")).to_be_hidden()
+        expect(el("dialog")).to_be_hidden()
+        expect(el("dialog dl")).to_be_empty()
+        expect(el("#contact")).to_have_value("")
+        expect(el("#person")).to_have_value("")
+        expect(el(".contact-note")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(el("#receipt")).to_be_in_viewport()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    expect(preview).to_have_count(1)
+    expect(preview).to_have_text("预览登记单")
+    expect(el("#receipt")).to_be_hidden()
     attend = el("#attend")
     draw_yes = el("[name=draw][value=yes]")
     draw_no = el("[name=draw][value=no]")
@@ -92,12 +117,18 @@ def check(browser, width, height, enabled):
     privacy.close()
     expect(el("#person")).to_have_value("测试甲")
     expect(el("#contact")).to_have_value("+86 123-4567-8900")
-    el("button[value=preview]").click()
+    el("#contact").press("Enter")
+    expect(el("#summary-title")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(el("dialog")).to_be_visible()
+    expect(el("#save")).to_have_text("确认提交")
     expect(el("dialog dl")).to_contain_text("嘉年华")
     expect(draw_preview).to_have_text("参加")
     expect(el("dialog dl")).not_to_contain_text("资料保留")
-    expect(el("#receipt-contact")).to_be_hidden()
+    expect(el("#receipt")).to_be_hidden()
+    assert not requests
     el("#back").click()
+    expect(el("#person")).to_have_value("测试甲")
     attend.uncheck()
     assert not el("form").evaluate("e => e.checkValidity()")
     el("#contact").clear()
@@ -105,7 +136,7 @@ def check(browser, width, height, enabled):
     el("[name=department]").fill("测试院系")
     assert not el("form").evaluate("e => e.checkValidity()")
     el("#contact").fill("+86 123-4567-8900")
-    el("button[value=preview]").click()
+    preview.click()
     expect(el("dialog")).to_be_visible()
     expect(el("dialog dl")).to_contain_text("测试院系")
     expect(el("dialog dl")).not_to_contain_text("嘉年华")
@@ -115,24 +146,27 @@ def check(browser, width, height, enabled):
     if not enabled:
         expect(el("#availability")).to_have_text("暂未开放提交")
         expect(el("#save")).to_be_disabled()
-        expect(el("button[value=save]")).to_be_disabled()
+        expect(el("#save-status")).to_contain_text("仅可预览")
     else:
         expect(el("#availability")).to_be_hidden()
+        expect(el("#save-status")).to_contain_text("尚未提交")
+        assert el("dialog").evaluate("e => e.scrollWidth <= e.clientWidth && e.scrollTop === 0")
+        capture("review")
         el("#save").click()
         expect(el("#save-status")).to_contain_text("暂时无法确认")
-        expect(el("#receipt-contact")).to_be_hidden()
+        expect(el("#receipt")).to_be_hidden()
+        expect(el("dialog dl")).to_contain_text("测试院系")
         assert el("#contact").input_value() == "+86 123-4567-8900"
         assert {"attend", "role", "draw", "companion", "remarks"}.isdisjoint(requests[0])
         assert requests[0]["department"] == "测试院系"
         el("#save").evaluate("e => {e.click(); e.click()}")
-        expect(el("#summary-title")).to_have_text("已收到登记")
-        expect(el("#save-status")).to_be_empty()
-        expect(el("#receipt-contact")).to_be_visible()
-        expect(el("#receipt-contact")).to_contain_text(account)
-        assert el("dialog").evaluate("e => e.scrollWidth <= e.clientWidth")
+        verify_receipt()
+        capture("receipt")
         assert len(requests) == 2 and requests[0] == requests[1]
-        assert not el("#contact").input_value() and not el("dialog dl").inner_text()
-        el("#back").click()
+        assert page.evaluate("!sessionStorage.length && !localStorage.length")
+        page.get_by_role("link", name="为他人登记").click()
+        expect(el("#receipt")).to_be_hidden()
+        expect(el("#contact")).to_have_value("")
         expect(attend).to_be_checked()
         expect(draw_yes).to_be_checked()
         el("#person").fill("测试乙")
@@ -141,17 +175,22 @@ def check(browser, width, height, enabled):
         el("[name=role]").select_option("校友亲属")
         assert not el("form").evaluate("e => e.checkValidity()")
         el("[name=remarks]").fill("父亲")
-        el("button[value=preview]").click()
+        preview.click()
         expect(el("dialog dl")).to_contain_text("父亲")
         expect(el("dialog dl")).not_to_contain_text("资料保留")
-        expect(el("#receipt-contact")).to_be_hidden()
+        expect(el("#receipt")).to_be_hidden()
         el("#back").click()
-        el("button[value=save]").click()
-        expect(el("#summary-title")).to_have_text("已收到登记")
-        expect(el("#save-status")).to_have_text("参加活动和抽奖资格以现场核对为准。")
+        el("[name=remarks]").fill("母亲")
+        preview.click()
+        expect(el("dialog dl")).to_contain_text("母亲")
+        expect(el("dialog dl")).not_to_contain_text("父亲")
+        capture("review-event")
+        assert len(requests) == 2
+        el("#save").click()
+        verify_receipt()
         assert len(requests) == 3 and "department" not in requests[2]
-        assert requests[2]["remarks"] == "父亲" and requests[2]["attend"] == "on" and requests[2]["draw"] == "yes"
-        el("#back").click()
+        assert requests[2]["remarks"] == "母亲" and requests[2]["attend"] == "on" and requests[2]["draw"] == "yes"
+        page.get_by_role("link", name="为他人登记").click()
         el("#person").fill("测试丙")
         el("#contact").fill("12345678902")
         el("#affiliation").select_option("yes")
@@ -160,13 +199,15 @@ def check(browser, width, height, enabled):
         attend.check()
         expect(draw_no).to_be_checked()
         expect(el("#draw-status")).to_contain_text("不参加抽奖")
-        el("button[value=preview]").click()
+        preview.click()
         expect(draw_preview).to_have_text("不参加")
+        # The payload must match the preview even if autofill changes an underlying field.
+        el("#person").evaluate("e => e.value = '测试改名'")
         el("#save").click()
-        expect(el("#summary-title")).to_have_text("已收到登记")
-        expect(el("#save-status")).to_have_text("参加活动以现场核对为准。")
+        verify_receipt()
         assert len(requests) == 4 and requests[3]["attend"] == "on" and requests[3]["draw"] == "no"
-        el("#back").click()
+        assert requests[3]["person"] == "测试丙"
+        expect(el("#receipt")).to_be_visible()
         expect(draw_yes).to_be_checked()
         assert not any(account in str(req) or "资料保留" in str(req) for req in requests)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -181,7 +222,7 @@ if __name__ == "__main__":
         local = edge.new_page(offline=True)
         local.goto((ROOT / "registration.html").as_uri())
         expect(local.locator("#availability")).to_have_text("暂未开放提交")
-        expect(local.locator("button[value=save]")).to_be_disabled()
+        expect(local.locator("#save")).to_be_disabled()
         expect(local.locator("#attend")).to_have_attribute("required", "")
         local.close()
         check(edge, 390, 844, False)
