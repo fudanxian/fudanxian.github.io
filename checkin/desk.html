@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>现场签到 · 2027 年度嘉年华</title>
+    <link rel="icon" href="/seal.png">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/desk.css">
+    <script src="/desk.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap masthead">
+        <div class="brand">
+          <img class="seal" src="/seal.png" width="62" height="62" alt="">
+          <img class="wordmark" src="/wordmark.png" width="132" height="58" alt="复旦大学">
+          <span class="chapter">西安（陕西）校友会<small>Xi'an (Shaanxi) Alumni Association</small></span>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="event">2027 年度嘉年华　/　1 月 10 日</p>
+      <div class="line">
+        <h1>现场签到</h1>
+        <button id="refresh" class="primary" hidden>刷新登记</button>
+      </div>
+      <form id="login" autocomplete="off">
+        <label for="code">负责人临时口令</label>
+        <div class="line">
+          <input id="code" type="password" required autocomplete="off" maxlength="64">
+          <button class="primary">进入签到台</button>
+        </div>
+      </form>
+      <p role="alert" id="notice"></p>
+      <section id="desk" hidden>
+        <div class="line summary">
+          <p id="stats" role="status"></p>
+          <span id="updated"></span>
+        </div>
+        <div class="line filters">
+          <input type="search" id="query" autocomplete="off" placeholder="搜索姓名、称呼或手机尾号" aria-label="搜索报名者">
+          <select id="filter" aria-label="签到状态">
+            <option value="">全部</option>
+            <option value="pending">待签到</option>
+            <option value="present">已签到</option>
+          </select>
+        </div>
+        <ul id="rows"></ul>
+        <p id="none" hidden>暂无匹配的报名者</p>
+      </section>
+    </main>
+    <dialog aria-labelledby="title">
+      <form id="check" autocomplete="off">
+        <h2 id="title"></h2>
+        <p id="identity"></p>
+        <label id="display">上屏姓名或称呼<input id="name" maxlength="40" required></label>
+        <p id="question"></p>
+        <p role="alert" id="problem"></p>
+        <div class="line">
+          <button id="cancel" type="button">取消</button>
+          <button id="save" class="primary"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

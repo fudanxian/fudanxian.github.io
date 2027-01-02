@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="./draw.css?v=stream">
     <script src="./download.js" defer></script>
     <script src="./draw-stage.js" defer></script>
-    <script src="./draw.js?v=stream" defer></script>
+    <script src="./draw.js?v=checkin" type="module"></script>
   </head>
   <body>
     <header class="site-header">
@@ -70,19 +70,31 @@
         </dialog>
       </section>
       <div class="wrap desk">
-        <form id="entry" autocomplete="off">
+        <section id="checkin" hidden>
+          <div class="bar">
+            <h2>现场签到</h2>
+            <img src="./assets/icons/PartyPopper-red.svg" width="25" height="25" alt="">
+          </div>
+          <p id="connection" role="status">等待签到台连接</p>
+          <div class="bar">
+            <button type="button" id="open-desk" class="primary">打开签到台</button>
+            <button type="button" id="sync" disabled>刷新签到名单</button>
+          </div>
+        </section>
+        <form id="entry" autocomplete="off" hidden>
           <div class="section-heading">
             <h2><label for="tickets">抽奖名单</label></h2>
             <img src="./assets/icons/PartyPopper-red.svg" width="25" height="25" alt="">
           </div>
-          <p id="entry-note">仅限已核定资格、本人同意现场公布的姓名或称呼。请勿粘贴联系方式。</p>
+          <p id="entry-note">旧版场次仅供核对。请按原名单粘贴姓名和抽奖号两列，恢复原轮次。</p>
           <textarea id="tickets" rows="4" spellcheck="false" aria-describedby="entry-note" placeholder="每行一个姓名或称呼"></textarea>
           <div class="bar">
             <span id="roster-size" role="status">每人一行，最多 500 人</span>
-            <button class="primary" type="submit">导入名单</button>
+            <button class="primary" type="submit">恢复旧记录</button>
           </div>
         </form>
         <section id="records" hidden>
+          <p id="legacy" hidden>旧版记录仅供核对与导出，不与签到名单合并。</p>
           <div class="bar">
             <h2>中奖记录</h2>
             <button id="export" type="button" disabled>

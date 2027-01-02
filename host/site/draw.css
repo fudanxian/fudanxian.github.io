@@ -98,6 +98,9 @@ h1 { font: 700 24px/1.5 var(--serif); }
 .section-heading { margin-bottom: 6px; }
 .desk h2, dialog h2 { font: 800 22px/1.5 var(--serif); }
 .desk p, .bar span, dialog p { color: #485c70; font-size: 15px; }
+#checkin { padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+#connection, #legacy { margin: 8px 0 16px; }
+#checkin .bar { flex-wrap: wrap; }
 .privacy { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
 input, select, textarea {
   font: inherit; color: inherit; border: 1px solid #cbd4de; background: white;
