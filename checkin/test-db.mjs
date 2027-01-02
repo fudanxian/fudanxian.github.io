@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
 // Run the production schema and queries without network access or credentials.
-export function testDb() {
+export function testDb(schema = "./schema.sql") {
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+  sqlite.exec(readFileSync(new URL(schema, import.meta.url), "utf8"));
   return {
     prepare(sql) {
       const stmt = sqlite.prepare(sql);

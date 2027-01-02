@@ -21,6 +21,7 @@
 /intake/*
 !/intake/*.mjs
 !/intake/*.py
+!/intake/schema.sql
 !/intake/README.md
 !/intake/wrangler.example.jsonc
 !/checkin/

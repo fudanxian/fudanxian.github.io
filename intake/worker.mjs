@@ -1,9 +1,7 @@
 import { seal, validate } from "./registration.mjs";
-import { guestId, publish, stage } from "./event.mjs";
+import { deliver, deskPacket, syncKey } from "./event.mjs";
 
 const origin = "https://fudanxian.github.io";
-const repo = "fudanxian/registration-inbox";
-const api = `https://api.github.com/repos/${repo}`;
 const maxBytes = 8192;
 
 async function parse(request) {
@@ -28,77 +26,49 @@ async function parse(request) {
   }
 }
 
-async function inbox(env, send) {
-  const headers = {
-    Authorization: `Bearer ${env.INBOX_TOKEN}`,
-    Accept: "application/vnd.github+json",
-    "User-Agent": "alumni-registration-inbox"
-  };
-  const options = { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) };
-  const release = `/releases/${env.RELEASE_ID}`;
-  async function read(path) {
-    const res = await send(api + path, options);
-    if (res.status !== 200) throw new Error("Inbox unavailable");
-    return res.json();
-  }
-  const target = await read("");
-  if (target.private !== true || target.visibility !== "private" || target.full_name !== repo ||
-      String(target.id) !== env.REPO_ID || target.archived || target.fork || target.has_pages) throw new Error("Wrong inbox");
-  function validDraft(draft) {
-    return draft.draft === true && draft.tag_name === "registration-2027" && String(draft.id) === env.RELEASE_ID;
-  }
-  if (!validDraft(await read(release))) throw new Error("Wrong draft");
-  async function* assets() {
-    for (let page = 1; ; page++) {
-      const rows = await read(`${release}/assets?per_page=100&page=${page}`);
-      if (!Array.isArray(rows) || rows.length > 100) throw new Error("Invalid page");
-      yield* rows;
-      if (rows.length < 100) return;
+async function store(data, env) {
+  const db = env.ALUMNI_DB;
+  const key = await syncKey(env);
+  const archive = await seal(data, env);
+  const packet = await deskPacket(data, archive, key);
+  // Read only the winning insert's packet, including on a retry with different answers.
+  const [, receipt] = await db.batch([
+    db.prepare(`INSERT INTO registrations(id,envelope,desk_packet) VALUES (?,?,?)
+      ON CONFLICT(id) DO NOTHING`).bind(archive.id, archive.envelope, packet),
+    db.prepare("SELECT id,desk_packet FROM registrations WHERE id=?").bind(archive.id)
+  ]);
+  const row = receipt.results[0];
+  if (row?.id !== archive.id) throw new Error("Missing receipt");
+  if (row.desk_packet !== null) {
+    try {
+      await deliver(env, row, key);
+    } catch {
+      // The archive is committed. The scheduled job retries the same encrypted packet.
     }
   }
-  return { options, release, assets };
 }
 
-async function store({ name, body }, digest, { options, release, assets }, send) {
-  // GitHub enforces unique names within a release. Never replace/delete an existing attachment.
-  const uploaded = await send(`https://uploads.github.com/repos/${repo}${release}/assets?name=${name}`, {
-    ...options, method: "POST", body, headers: {
-      ...options.headers, "Content-Type": "application/octet-stream", "Content-Length": String(body.byteLength)
+export async function reconcile(env) {
+  if (env.ACCEPTING !== "yes") return;
+  const key = await syncKey(env);
+  const db = env.ALUMNI_DB;
+  const { results } = await db.prepare(`SELECT id,desk_packet FROM registrations
+    WHERE desk_packet IS NOT NULL AND retry_at<=unixepoch() ORDER BY retry_at LIMIT 12`).all();
+  let failed = false;
+  for (const row of results) {
+    try {
+      await deliver(env, row, key);
+    } catch {
+      // Rotate failures to the back so one corrupt packet cannot block other arrivals.
+      failed = true;
+      await db.prepare(`UPDATE registrations SET retry_at=unixepoch()+120
+        WHERE id=? AND desk_packet=?`).bind(row.id, row.desk_packet).run();
     }
-  });
-  const complete = asset => asset.name === name && asset.state === "uploaded" && asset.size > 0;
-  if (uploaded.status === 201) {
-    const asset = await uploaded.json();
-    return complete(asset) && asset.size === body.length && asset.digest === digest && asset;
   }
-  if (uploaded.status !== 422) return false;
-  const conflict = await uploaded.json();
-  if (!conflict.errors?.some(error => error.code === "already_exists" && error.field === "name")) return false;
-  // A name conflict alone is not a receipt: failed uploads may leave an empty starter.
-  for await (const asset of assets()) if (complete(asset)) return asset;
-  return false;
+  if (failed) throw new Error("Desk sync incomplete");
 }
 
-// Recover uploads whose final D1 write timed out, without decrypting records.
-export async function reconcile(env, send = fetch) {
-  const db = env.EVENT_DB;
-  const { results } = await db.prepare("SELECT DISTINCT id FROM pending WHERE created < unixepoch()-120").all();
-  if (!results.length) return;
-  const pending = new Set(results.map(row => row.id));
-  const { assets } = await inbox(env, send);
-  for await (const asset of assets()) {
-    const id = await guestId(asset.name);
-    if (!pending.has(id)) continue;
-    pending.delete(id);
-    if (asset.state === "uploaded" && asset.size > 0) await publish(db, id, asset.digest);
-  }
-  // Allow for in-flight or delayed uploads. Never discard a starter or partial page.
-  for (const id of pending) {
-    await db.prepare("DELETE FROM pending WHERE id=? AND created < unixepoch()-86400").bind(id).run();
-  }
-}
-
-export async function handle(request, env, send = fetch) {
+export async function handle(request, env) {
   const url = new URL(request.url);
   if (url.pathname !== "/register" || url.search || request.headers.get("Origin") !== origin) {
     return new Response(null, { status: 403 });
@@ -112,18 +82,13 @@ export async function handle(request, env, send = fetch) {
   if (request.method !== "POST") return fail(405);
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return fail(415);
   const ip = request.headers.get("CF-Connecting-IP");
-  if (env.ACCEPTING !== "yes" || !env.EVENT_DB || !ip || !env.INBOX_TOKEN || !env.INDEX_KEY || !env.RECIPIENT_SPKI ||
-      !/^\d+$/.test(env.REPO_ID) || !/^\d+$/.test(env.RELEASE_ID)) return fail(503);
+  if (env.ACCEPTING !== "yes" || !env.ALUMNI_DB || !env.EVENT_DB || env.ALUMNI_DB === env.EVENT_DB ||
+      !ip || !env.INDEX_KEY || !env.SYNC_KEY || !env.RECIPIENT_SPKI) return fail(503);
   try {
     if (!(await env.LIMITER.limit({ key: ip })).success) return fail(429);
     const data = await parse(request);
     if (!data) return fail(400);
-    const target = await inbox(env, send);
-    const envelope = await seal(data, env);
-    const { id, digest } = await stage(env.EVENT_DB, data, envelope);
-    const receipt = await store(envelope, digest, target, send);
-    if (!receipt) return fail(503);
-    await publish(env.EVENT_DB, id, receipt.digest);
+    await store(data, env);
     // Do not expose a public membership lookup via different duplicate responses.
     return Response.json({ status: "received" }, { headers });
   } catch {

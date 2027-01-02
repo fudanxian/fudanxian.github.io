@@ -7,16 +7,6 @@ CREATE TABLE event (
 );
 INSERT INTO event(day) VALUES ('2027-01-10');
 
--- Never visible to the desk until the original ciphertext digest is confirmed.
-CREATE TABLE pending (
-  digest TEXT PRIMARY KEY,
-  id TEXT NOT NULL,
-  person TEXT NOT NULL,
-  hint TEXT NOT NULL,
-  created INTEGER NOT NULL DEFAULT (unixepoch())
-);
-CREATE INDEX pending_guest ON pending(id);
-
 CREATE TABLE guests (
   id TEXT PRIMARY KEY,
   person TEXT NOT NULL,
