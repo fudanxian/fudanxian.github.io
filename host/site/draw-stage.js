@@ -43,7 +43,7 @@ function celebrate() {
   }
 }
 
-// Public draws use decorative masked labels, never the actual participant list.
+// Project decorative masked labels, never the actual participant list.
 const maskedLabels = Array.from(
   "林杨周孙赵陈吴许刘李秦王何郭宋陆钱高沈朱蒋郑唐马程张冯冉徐胡邓武杜梅罗白池席卢卫薛乔段范梁叶谢袁江苏易夏雷韩康颜田顾贺陶齐季黄傅曹方曾吕万严萧尹邱常倪潘肖姚",
   surname => surname + "••"

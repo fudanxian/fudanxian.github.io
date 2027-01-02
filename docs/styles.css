@@ -291,7 +291,7 @@ nav [aria-current]::after {
   color: var(--red); font-size: 14px; font-weight: 600;
 }
 .notice .registration-link::after { content: none; }
-.registration-link:hover, .footer-note a:hover { text-decoration: underline; }
+.registration-link:hover { text-decoration: underline; }
 .more-news { display: none; }
 
 /* Activities and albums */
