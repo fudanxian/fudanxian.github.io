@@ -9,16 +9,6 @@ const prize = byId("prize");
 const reveal = byId("reveal");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Reject the incomplete tail of the 32-bit range so every index is equally likely.
-function randomIndex(size) {
-  const limit = Math.floor(2 ** 32 / size) * size;
-  const sample = new Uint32Array(1);
-  do {
-    crypto.getRandomValues(sample);
-  } while (sample[0] >= limit);
-  return sample[0] % size;
-}
-
 function winnerName(name) {
   const winner = document.createElement("strong");
   winner.textContent = name;

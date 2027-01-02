@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { seal, validate } from "../intake/registration.mjs";
-import { mergeRoster } from "../host/site/roster.js";
+import { guestId } from "../intake/event.mjs";
+import { mergeRoster } from "../host/roster.mjs";
 import { candidate, createReader } from "./inbox.mjs";
-import { Desk } from "./desk.mjs";
 
 const base = { person: "测试甲", channel: "手机", contact: "12345678900", affiliation: "yes" };
 const attendee = { ...base, attend: "on", draw: "yes", role: "校友" };
@@ -15,7 +15,6 @@ const row = (key, record = attendee, version = 1) => candidate(key, version, {
 const first = row("one");
 const second = row("two", guest);
 const empty = { pool: [], rounds: [], withdrawn: [], names: {} };
-const submit = (desk, id, name) => desk.confirm({ id, name, revision: desk.view().revision, confirmed: true });
 
 test("only event + raffle opt-ins are candidates, independent of affiliation", () => {
   assert.equal(row("a", base), null);
@@ -27,40 +26,11 @@ test("only event + raffle opt-ins are candidates, independent of affiliation", (
   assert.ok(!JSON.stringify(first).includes(base.contact));
 });
 
-test("explicit confirmation, unique labels, stale edits and revocation", async () => {
-  const desk = new Desk(() => [first, second]);
-  const { revision } = await desk.refresh();
-  assert.deepEqual(desk.roster(), []);
-  assert.throws(() => desk.confirm({ id: first.id, revision, name: "测试甲" }));
-  for (const value of ["", "微信", "FD-0001", "test@example.invalid", base.contact]) {
-    assert.throws(() => submit(desk, first.id, value));
+test("offline verification matches the event identity; never copy phone-like names to the desk", async () => {
+  assert.equal(await guestId("one"), first.id);
+  for (const person of ["123-4567-8900", "姓名 １２３４５６７８９００", "abc@example.invalid"]) {
+    assert.equal(row("one", { ...attendee, person }).person, "待核对称呼");
   }
-  submit(desk, first.id, "测试甲");
-  assert.throws(() => submit(desk, first.id, "重复"));
-  assert.throws(() => desk.confirm({ id: second.id, revision, name: "新名称", confirmed: true }));
-  assert.throws(() => submit(desk, second.id, "测试 甲"));
-  submit(desk, second.id, "甲同学");
-  submit(desk, first.id, null);
-  assert.deepEqual(desk.roster(), [{ id: second.id, name: "甲同学" }]);
-});
-
-test("refresh is atomic; preserve check-in across additions but not replacement or removal", async () => {
-  let rows = [first];
-  const desk = new Desk(() => rows);
-  await desk.refresh();
-  submit(desk, first.id, "测试甲");
-  rows = [second, second];
-  await assert.rejects(desk.refresh());
-  assert.throws(() => desk.roster());
-  assert.throws(() => submit(desk, first.id, null));
-  rows = [first, second];
-  await desk.refresh();
-  assert.deepEqual(desk.roster(), [{ id: first.id, name: "测试甲" }]);
-  submit(desk, second.id, "甲同学");
-  rows = [row("one", attendee, 2)];
-  await desk.refresh();
-  assert.deepEqual(desk.roster(), []);
-  assert.equal(desk.view().rows[0].id, first.id);
 });
 
 test("withdrawn and won identities cannot re-enter; winners keep the original name", () => {

@@ -5,9 +5,12 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false },
+  "d1_databases": [
+    { "binding": "EVENT_DB", "database_name": "carnival-2027", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
   "rules": [
     { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.png"], "fallthrough": true },
-    { "type": "Text", "globs": ["**/site/*.js"], "fallthrough": true }
+    { "type": "Text", "globs": ["**/site/*.js", "**/checkin/desk.js"], "fallthrough": true }
   ]
 }

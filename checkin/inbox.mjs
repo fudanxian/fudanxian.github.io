@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { deskFields } from "../intake/event.mjs";
 import { openRecord } from "../intake/open.mjs";
 import { validate } from "../intake/registration.mjs";
 
@@ -9,14 +10,12 @@ const maxSize = 32768;
 export function candidate(name, version, { record, receivedAt }) {
   const checked = validate(record);
   if (!checked || !Number.isFinite(Date.parse(receivedAt))) throw new Error("Invalid registration");
-  if (record.attend !== "on" || record.draw !== "yes") return null;
+  const fields = deskFields(checked, receivedAt);
+  if (!fields) return null;
   // The inbox name is already keyed. Do not expose the attachment identifier
   // or hash a phone number directly. Replacement requires fresh confirmation.
   const id = "guest-" + createHash("sha256").update(`draw-2027:${name}`).digest("hex");
-  const hint = record.channel === "手机"
-    ? `手机尾号 ${checked.identity.slice(-4)}`
-    : `${record.channel}登记 · ${new Date(receivedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}`;
-  return { id, version, person: checked.record.person, hint };
+  return { id, version, ...fields };
 }
 
 export function createReader({ REPO_ID, RELEASE_ID, INBOX_READ_TOKEN }, privateKey, send = fetch) {

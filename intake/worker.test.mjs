@@ -1,12 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
+import { testDb } from "../checkin/test-db.mjs";
 import { validate } from "./registration.mjs";
-import { handle } from "./worker.mjs";
+import { handle, reconcile } from "./worker.mjs";
 import { openRecord, retentionAdvice } from "./open.mjs";
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 3072 });
 const env = {
+  EVENT_DB: testDb(),
   ACCEPTING: "yes", REPO_ID: "15", RELEASE_ID: "23", INBOX_TOKEN: "fake",
   INDEX_KEY: randomBytes(32).toString("base64"),
   RECIPIENT_SPKI: publicKey.export({ type: "spki", format: "der" }).toString("base64"),
@@ -30,6 +32,7 @@ function inbox(options = {}) {
     assert.equal(init.headers.Authorization, "Bearer fake");
     assert.equal(url.includes(person.contact), false);
     if (url.endsWith("/registration-inbox")) return Response.json({ ...target, ...options.target });
+    if (url.endsWith("/assets?per_page=100&page=1")) return Response.json([...assets.values()].map(asset => asset.meta));
     if (url.endsWith("/releases/23")) return Response.json({
       id: 23, tag_name: "registration-2027", draft: true,
       assets: [...assets.values()].map(asset => asset.meta), ...options.draft
@@ -39,7 +42,8 @@ function inbox(options = {}) {
     const name = new URL(url).searchParams.get("name");
     if (options.failure) return options.failure();
     if (assets.has(name)) return Response.json({ errors: [{ code: "already_exists", field: "name" }] }, { status: 422 });
-    const meta = { name, size: init.body.length, state: "uploaded" };
+    const meta = { name, size: init.body.length, state: "uploaded",
+      digest: "sha256:" + createHash("sha256").update(init.body).digest("hex") };
     assets.set(name, { meta, data: Buffer.from(init.body).toString() });
     return Response.json(meta, { status: 201 });
   };
@@ -108,6 +112,7 @@ test("wrong origin, missing limits, invalid data and oversized requests never re
     [request(person, { Origin: "https://example.invalid" }), env, 403],
     [request(person, { "Content-Type": "text/plain" }), env, 415],
     [request(person), { ...env, ACCEPTING: "no" }, 503],
+    [request(person), { ...env, EVENT_DB: undefined }, 503],
     [request(person), { ...env, INBOX_TOKEN: "" }, 503],
     [request(person), { ...env, LIMITER: undefined }, 503],
     [request(person), { ...env, LIMITER: { limit: () => ({ success: false }) } }, 429],
@@ -118,6 +123,52 @@ test("wrong origin, missing limits, invalid data and oversized requests never re
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
   assert.equal(calls, 0);
+});
+
+test("only the accepted ciphertext supplies desk fields, never a duplicate's changed name or opt-in", async () => {
+  const db = testDb();
+  const { send, assets } = inbox();
+  const submit = data => handle(request(data), { ...env, EVENT_DB: db }, send);
+  const attending = { ...person, attend: "on", role: "校友", draw: "yes", employer: "测试单位" };
+  const rows = () => db.prepare("SELECT * FROM guests").all().results;
+  for (const [i, data] of [person, { ...attending, draw: "no" }, { ...attending, draw: "pending" }].entries()) {
+    const contact = "1234567810" + i;
+    assert.equal((await submit({ ...data, contact })).status, 200);
+    assert.equal((await submit({ ...attending, contact })).status, 200);
+  }
+  assert.equal(rows().length, 0);
+  const replies = await Promise.all(["甲", "乙", "丙"].map(name => submit({ ...attending, person: name })));
+  assert.ok(replies.every(r => r.status === 200));
+  const [name, original] = [...assets.entries()].at(-1);
+  assert.equal(rows().length, 1);
+  assert.equal(rows()[0].person, openRecord(name, JSON.parse(original.data), privateKey).record.person);
+  assert.equal(rows()[0].hint, "手机尾号 8900");
+  for (const field of [attending.employer, attending.contact, name]) assert.ok(!JSON.stringify(rows()).includes(field));
+  assert.equal(db.prepare("SELECT count(*) AS n FROM pending").first().n, 0);
+});
+
+test("lost upload acknowledgement recovers after retry or scheduled reconciliation, never before receipt", async () => {
+  for (const retry of [true, false]) {
+    const db = testDb();
+    const config = { ...env, EVENT_DB: db };
+    const { send } = inbox();
+    const attending = { ...person, attend: "on", role: "校友", draw: "yes" };
+    const lost = async (url, options) => {
+      const res = await send(url, options);
+      if (res.status === 201) throw new Error("lost");
+      return res;
+    };
+    assert.equal((await handle(request(attending), config, lost)).status, 503);
+    assert.equal(db.prepare("SELECT * FROM guests").first(), null);
+    if (retry) {
+      assert.equal((await handle(request({ ...attending, person: "测试乙" }), config, send)).status, 200);
+    } else {
+      db.prepare("UPDATE pending SET created=0").run();
+      await reconcile(config, send);
+    }
+    assert.equal(db.prepare("SELECT person FROM guests").first().person, person.person);
+    assert.equal(db.prepare("SELECT * FROM pending").first(), null);
+  }
 });
 
 test("wrong repository, public target, published release or incomplete uploads never succeed", async () => {

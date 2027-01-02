@@ -6,14 +6,14 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#a20d2b">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
     <title>嘉年华现场抽奖 · 复旦大学西安（陕西）校友会</title>
     <link rel="icon" href="./assets/favicon.png">
     <link rel="stylesheet" href="./styles.css">
     <link rel="stylesheet" href="./draw.css?v=stream">
     <script src="./download.js" defer></script>
     <script src="./draw-stage.js" defer></script>
-    <script src="./draw.js?v=checkin" type="module"></script>
+    <script src="./draw.js?v=cloud" type="module"></script>
   </head>
   <body>
     <header class="site-header">
@@ -43,7 +43,7 @@
               <div id="winners"></div>
             </div>
           </div>
-          <p class="wrap" id="counts">本机独立场次 · 以现场主持人公布为准</p>
+          <p class="wrap" id="counts">正在同步本场名单</p>
         </div>
         <noscript>请启用 JavaScript 后使用现场抽奖。</noscript>
         <form class="wrap" id="controls" hidden>
@@ -70,31 +70,18 @@
         </dialog>
       </section>
       <div class="wrap desk">
-        <section id="checkin" hidden>
+        <section id="checkin">
           <div class="bar">
             <h2>现场签到</h2>
             <img src="./assets/icons/PartyPopper-red.svg" width="25" height="25" alt="">
           </div>
-          <p id="connection" role="status">等待签到台连接</p>
+          <p id="connection" role="status">正在连接</p>
           <div class="bar">
-            <button type="button" id="open-desk" class="primary">打开签到台</button>
+            <button type="button" id="open-desk" class="primary" hidden>打开签到台</button>
             <button type="button" id="sync" disabled>刷新签到名单</button>
           </div>
         </section>
-        <form id="entry" autocomplete="off" hidden>
-          <div class="section-heading">
-            <h2><label for="tickets">抽奖名单</label></h2>
-            <img src="./assets/icons/PartyPopper-red.svg" width="25" height="25" alt="">
-          </div>
-          <p id="entry-note">旧版场次仅供核对。请按原名单粘贴姓名和抽奖号两列，恢复原轮次。</p>
-          <textarea id="tickets" rows="4" spellcheck="false" aria-describedby="entry-note" placeholder="每行一个姓名或称呼"></textarea>
-          <div class="bar">
-            <span id="roster-size" role="status">每人一行，最多 500 人</span>
-            <button class="primary" type="submit">恢复旧记录</button>
-          </div>
-        </form>
         <section id="records" hidden>
-          <p id="legacy" hidden>旧版记录仅供核对与导出，不与签到名单合并。</p>
           <div class="bar">
             <h2>中奖记录</h2>
             <button id="export" type="button" disabled>
@@ -108,10 +95,9 @@
               <select id="excluded" aria-label="待移除的人员"></select>
               <button type="button" id="remove" disabled>移出名单</button>
             </div>
-            <button type="button" id="reset">清空本场</button>
+            <button type="button" id="reset" hidden>重置彩排</button>
           </div>
         </section>
-        <p class="privacy">名单和结果仅在本机当前标签页处理。导出文件含中奖者姓名，请妥善保管，活动结束后清空本场。</p>
       </div>
     </main>
     <footer><div class="wrap"><a href="https://fudanxian.github.io/">复旦大学西安（陕西）校友会</a></div></footer>

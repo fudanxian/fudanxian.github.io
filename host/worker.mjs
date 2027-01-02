@@ -1,6 +1,9 @@
 import page from "./site/draw.html";
 import draw from "./site/draw.js";
-import roster from "./site/roster.js";
+import { eventAction } from "./event.mjs";
+import desk from "../checkin/desk.html";
+import deskLayout from "../checkin/desk.css";
+import deskScript from "../checkin/desk.js";
 import stage from "./site/draw-stage.js";
 import download from "./site/download.js";
 import layout from "./site/draw.css";
@@ -19,7 +22,9 @@ const files = new Map([
   ["/", ["text/html; charset=utf-8", page]],
   ["/draw.html", ["text/html; charset=utf-8", page]],
   ["/draw.js", ["text/javascript; charset=utf-8", draw]],
-  ["/roster.js", ["text/javascript; charset=utf-8", roster]],
+  ["/checkin", ["text/html; charset=utf-8", desk]],
+  ["/desk.js", ["text/javascript; charset=utf-8", deskScript]],
+  ["/desk.css", ["text/css; charset=utf-8", deskLayout]],
   ["/draw-stage.js", ["text/javascript; charset=utf-8", stage]],
   ["/download.js", ["text/javascript; charset=utf-8", download]],
   ["/styles.css", ["text/css; charset=utf-8", styles]],
@@ -39,10 +44,19 @@ const headers = {
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Content-Security-Policy": "frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
   "X-Robots-Tag": "noindex, nofollow",
   "Strict-Transport-Security": "max-age=31536000"
 };
+const common = new Set(["/styles.css", "/assets/favicon.png", "/assets/fudan-seal.png", "/assets/fudan-wordmark.png"]);
+const staff = new Set(["/checkin", "/desk.css", "/desk.js", "/api/desk", "/api/confirm"]);
+const actions = new Set(["/api/desk", "/api/confirm", "/api/roster", "/api/draw", "/api/withdraw", "/api/reset"]);
+
+function accounts(secret) {
+  const keys = JSON.parse(secret ?? "{}");
+  if (!keys || typeof keys !== "object" || Array.isArray(keys)) throw new Error("Invalid login configuration");
+  return keys;
+}
 
 // Keys are 32 random bytes, never user-chosen passwords. Bind each digest to its login.
 async function authorized(header, keys) {
@@ -66,24 +80,48 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.protocol !== "https:") return new Response(null, { status: 403, headers });
-    if (!["GET", "HEAD"].includes(request.method)) {
-      return new Response(null, { status: 405, headers: { ...headers, Allow: "GET, HEAD" } });
-    }
-    let keys;
+    const path = url.pathname;
+    const auth = request.headers.get("Authorization");
+    const fail = status => new Response(null, { status, headers });
+    let host, checkin;
     try {
-      keys = JSON.parse(env.HOST_KEYS);
+      const hosts = accounts(env.HOST_KEYS);
+      const desks = accounts(env.DESK_KEYS);
+      if (!Object.keys(hosts).length && !Object.keys(desks).length) return fail(503);
+      host = await authorized(auth, hosts);
+      checkin = await authorized(auth, desks);
     } catch {
-      return new Response(null, { status: 503, headers });
+      return fail(503);
     }
-    if (!keys || typeof keys !== "object" || Array.isArray(keys) || !Object.keys(keys).length) {
-      return new Response(null, { status: 503, headers });
-    }
-    if (!await authorized(request.headers.get("Authorization"), keys)) {
+    if (!host && !checkin) {
       return new Response(null, {
         status: 401, headers: { ...headers, "WWW-Authenticate": 'Basic realm="Fudan Xian Host"' }
       });
     }
-    const file = files.get(url.pathname);
+    if (!common.has(path) && !(staff.has(path) ? checkin : host)) return fail(403);
+    if (actions.has(path)) {
+      if (request.method !== "POST") return fail(405);
+      if (url.search || request.headers.get("Origin") !== url.origin ||
+          request.headers.get("Content-Type") !== "application/json") return fail(403);
+      const size = Number(request.headers.get("Content-Length"));
+      if (!Number.isInteger(size) || size < 2 || size > 1024) return fail(413);
+      let data;
+      try {
+        data = await request.json();
+      } catch {
+        return fail(400);
+      }
+      try {
+        const { status, body } = await eventAction(env.EVENT_DB, path, data);
+        if (status !== 200) return fail(status);
+        if (path === "/api/roster") body.canCheckIn = checkin;
+        return Response.json(body, { headers });
+      } catch {
+        return fail(503);
+      }
+    }
+    if (!["GET", "HEAD"].includes(request.method)) return fail(405);
+    const file = files.get(path);
     if (!file) return new Response(null, { status: 404, headers });
     return new Response(request.method === "HEAD" ? null : file[1], {
       headers: { ...headers, "Content-Type": file[0] }
